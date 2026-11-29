@@ -434,6 +434,11 @@
     // Ob Bauwerke mit ihrem Kuerzel aus abbr.js genannt werden ("AO") oder
     // mit vollem Namen ("Arktische Orangerie"). Aus ist die Vorgabe.
     useAbbr: stored.useAbbr === true,
+    // Ob die Favoriten alphabetisch stehen statt "zuletzt benutzt zuerst".
+    // Gespeichert wird weiter in Benutzungsreihenfolge, sortiert wird nur
+    // die Anzeige — so faellt beim Deckel von zwoelf weiter der am
+    // laengsten unbenutzte heraus, nicht der mit "Z". Aus ist die Vorgabe.
+    favAlpha: stored.favAlpha === true,
     // Welche Fassung der Chat-Zeile kopiert wird: nur die Plaetze oder
     // mit den FP je Platz. "points" ist die Vorgabe — die meisten Gilden
     // wollen die Betraege sehen.
@@ -1709,6 +1714,7 @@
     renderShortField(building);
     $("useAbbr").checked = state.useAbbr;
     $("useAbbrChat").checked = state.useAbbr;
+    $("favAlpha").checked = state.favAlpha;
     $("chatFactor").checked = state.chatFactor;
     if (relabelCollection()) renderCollection();
 
@@ -2626,7 +2632,10 @@
    *
    * Die Liste ist "zuletzt benutzt zuerst": Merken und Antippen stellen
    * einen Eintrag nach vorn. Der erste Chip ist damit das, womit zuletzt
-   * gearbeitet wurde — im Normalfall also das Aktive.
+   * gearbeitet wurde — im Normalfall also das Aktive. Wen das Wandern
+   * stoert, der stellt in den Einstellungen "alphabetisch" ein (favAlpha);
+   * dann steht jeder Chip fest an seinem Platz, das Aktive zeigt nur die
+   * Hervorhebung.
    *
    * Der Knopf beschriftet sich mit dem, was er merkt, und die Liste steht
    * oben im Panel statt ganz unten dahinter. Vorher war beides unauffaellig:
@@ -2650,7 +2659,19 @@
       ? "Diese Kombination aus den Favoriten entfernen"
       : "Bauwerk und Stufe als Favorit merken";
 
-    $("favList").innerHTML = favorites.map(function (entry, index) {
+    // Reihenfolge der Anzeige als Liste von Speicher-Indizes. Die Knoepfe
+    // tragen weiter den Speicher-Index, damit Laden und Loeschen den
+    // richtigen Eintrag treffen.
+    var order = favorites.map(function (entry, index) { return index; });
+    if (state.favAlpha) {
+      order.sort(function (a, b) {
+        return shortName(byId[favorites[a].id]).localeCompare(
+          shortName(byId[favorites[b].id]), "de", { sensitivity: "base", numeric: true });
+      });
+    }
+
+    $("favList").innerHTML = order.map(function (index) {
+      var entry = favorites[index];
       var building = byId[entry.id];
       var shown = entry.level - offset;
       return '<li' + (index === current ? ' aria-current="true"' : "") + ">" +
@@ -2664,12 +2685,12 @@
     }).join("");
 
     $("favs").hidden = favorites.length === 0;
-    revealCurrentFavorite(current);
+    revealCurrentFavorite(order.indexOf(current));
   }
 
   /**
    * Die Favoritenliste zeigt nur drei Reihen. Steht der aktive Eintrag
-   * darunter, wird er hereingeholt — ohne die Seite selbst zu scrollen,
+   * (index: seine Position in der Anzeige) darunter, wird er hereingeholt — ohne die Seite selbst zu scrollen,
    * darum von Hand statt ueber scrollIntoView.
    */
   function revealCurrentFavorite(index) {
@@ -2876,6 +2897,11 @@
         state.useAbbr = event.target.checked;
         render();
       });
+    });
+
+    $("favAlpha").addEventListener("change", function (event) {
+      state.favAlpha = event.target.checked;
+      render();
     });
 
     $("chatFactor").addEventListener("change", function (event) {
