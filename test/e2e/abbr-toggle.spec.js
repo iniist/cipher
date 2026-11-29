@@ -95,7 +95,7 @@ test.describe("Der Schalter", () => {
     await orangerie(page);
     await imMenue(page, async () => {
       await expect(schalter(page)).toHaveAccessibleName(/Bauwerke mit Kürzel nennen/);
-      await page.locator(".setting-check").click();
+      await page.locator(".setting-check", { has: schalter(page) }).click();
     });
     await expect(schalter(page)).toBeChecked();
   });
