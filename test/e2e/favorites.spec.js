@@ -330,3 +330,52 @@ test.describe("Ein Bauwerk, eine Stufe", () => {
     expect(stored).toBe(82);
   });
 });
+
+test.describe("Alphabetisch sortiert", () => {
+  // Wunsch aus der Gilde: das Wandern nach vorn verwirrt. Mit dem Schalter
+  // stehen die Chips fest nach Namen, das Aktive zeigt nur die Hervorhebung.
+  const { imMenue } = require("./menue");
+  const alphabetisch = (page) => imMenue(page, () => page.locator("#favAlpha").check());
+
+  const seed = async (page) => {
+    for (const [id, level] of [["Notre_Dame", "42"], ["Colosseum", "12"], ["The_Arc", "80"]]) {
+      await page.locator("#building").selectOption(id, { force: true });
+      await page.fill("#level", level);
+      await page.locator("#level").blur();
+      await page.click("#favSave");
+    }
+  };
+
+  test("der Schalter sortiert nach Namen", async ({ page }) => {
+    await seed(page);
+    await alphabetisch(page);
+    await expect(page.locator(".fav-go")).toHaveText(["Die Arche 80", "Kolosseum 12", "Notre Dame 42"]);
+  });
+
+  test("ein angetippter Eintrag bleibt an seinem Platz und wird aktiv", async ({ page }) => {
+    await seed(page);
+    await alphabetisch(page);
+    await page.locator(".fav-go", { hasText: "Notre Dame 42" }).click();
+
+    await expect(page.locator(".fav-go")).toHaveText(["Die Arche 80", "Kolosseum 12", "Notre Dame 42"]);
+    await expect(favEntries(page).nth(2)).toHaveAttribute("aria-current", "true");
+    await expect(page.locator("#building")).toHaveValue("Notre_Dame");
+    await expect(page.locator("#level")).toHaveValue("42");
+  });
+
+  test("Loeschen trifft den angezeigten Eintrag", async ({ page }) => {
+    await seed(page);
+    await alphabetisch(page);
+    await page.locator("#favList li", { hasText: "Kolosseum 12" }).locator(".fav-del").click();
+    await expect(page.locator(".fav-go")).toHaveText(["Die Arche 80", "Notre Dame 42"]);
+  });
+
+  test("die Einstellung ueberlebt einen Neuladen", async ({ page }) => {
+    await seed(page);
+    await alphabetisch(page);
+    await page.locator(".fav-go", { hasText: "Notre Dame 42" }).click();
+    await page.reload();
+    await expect(page.locator("#favAlpha")).toBeChecked();
+    await expect(page.locator(".fav-go")).toHaveText(["Die Arche 80", "Kolosseum 12", "Notre Dame 42"]);
+  });
+});
