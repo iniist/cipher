@@ -587,6 +587,19 @@
         <p class="setting-hint" id="playerNameHint">Steht vorn in jeder Chat-Zeile, in allen Welten gleich.</p>
       </div>
       <div class="setting">
+        <!-- Dieselben zwei Werte wie das Faktor-Feld im Rechner, nur beide
+             auf einmal: so laesst sich der Gold-Faktor der Gilde eintragen,
+             ohne erst eine Gold-Stufe aufzumachen. Gilt je Welt. -->
+        <span class="l" id="guildFactorsLabel">Faktoren der Gilde</span>
+        <div class="guild-factors" role="group" aria-labelledby="guildFactorsLabel" aria-describedby="guildFactorsHint">
+          <label for="guildFactorCopper">Kupfer<span class="sr-only"> (Arche-Bonus)</span>
+            <input id="guildFactorCopper" type="text" inputmode="decimal" autocomplete="off" value="1,90"></label>
+          <label for="guildFactorGold">Gold<span class="sr-only"> (Gold-Mäzen-Bonus)</span>
+            <input id="guildFactorGold" type="text" inputmode="decimal" autocomplete="off" value="1,00"></label>
+        </div>
+        <p class="setting-hint" id="guildFactorsHint">Gilt für <span id="guildFactorsWorld">den Stand ohne Welt</span>. Der Rechner nimmt auf Kupfer-Stufen den einen, ab Gold-Stufe den anderen; das Faktor-Feld dort ändert dieselben Werte.</p>
+      </div>
+      <div class="setting">
         <span class="l" id="modesLabel">Darstellung</span>
         <div class="modes" role="group" aria-labelledby="modesLabel">
           <button type="button" data-mode="light" aria-label="Hell" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></button>

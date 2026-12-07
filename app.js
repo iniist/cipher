@@ -1709,6 +1709,10 @@
     document.querySelectorAll("#factorChips button").forEach(function (chip) {
       chip.classList.toggle("on", Number(chip.dataset.factor) === currentFactor());
     });
+    // Im Menue stehen beide Faktoren der Welt nebeneinander, unabhaengig
+    // davon, welche Stufe gerade offen ist.
+    if (document.activeElement !== $("guildFactorCopper")) $("guildFactorCopper").value = formatFactor(state.factor);
+    if (document.activeElement !== $("guildFactorGold")) $("guildFactorGold").value = formatFactor(state.goldFactor);
     if (document.activeElement !== $("playerName")) $("playerName").value = state.name;
     $("nameNeedTop").hidden = Boolean(state.name.trim());
     renderShortField(building);
@@ -2806,6 +2810,21 @@
 
     $("factor").addEventListener("focus", function (event) { event.target.select(); });
 
+    // Die Faktoren der Gilde im Menue: dieselben Werte wie das Faktor-Feld,
+    // nur je Kategorie fest. Mitgerechnet wird schon beim Tippen.
+    [["guildFactorCopper", "factor"], ["guildFactorGold", "goldFactor"]].forEach(function (pair) {
+      var input = $(pair[0]);
+      input.addEventListener("input", function () {
+        var parsed = parseFactor(input.value);
+        if (parsed) { state[pair[1]] = parsed; render(); }
+      });
+      input.addEventListener("blur", function () { input.value = formatFactor(state[pair[1]]); });
+      input.addEventListener("focus", function () { input.select(); });
+      input.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") input.blur();
+      });
+    });
+
     $("factorChips").addEventListener("click", function (event) {
       var factor = event.target.dataset.factor;
       if (factor) { setCurrentFactor(Number(factor)); render(); }
@@ -3414,6 +3433,7 @@
 
   function renderWorldPick() {
     $("worldName").textContent = world && world.active ? worldById[world.active].name : "Server";
+    $("guildFactorsWorld").textContent = world && world.active ? worldById[world.active].name : "den Stand ohne Welt";
   }
 
   /**

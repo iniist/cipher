@@ -36,6 +36,9 @@ Eine bebilderte Vorstellung aller Funktionen steht unter
   fallen P5, dann P4 usw. weg.
 - **Arche-Faktor 1,00–2,00**, getrennt für Kupfer- und Gold-Stufen, auf Wunsch je Platz eigens als Faktor oder als
   tatsächlich gezahlter Betrag, auch direkt in der Tabelle.
+- **Faktoren der Gilde** im Menü: Kupfer und Gold nebeneinander, je Welt,
+  einstellbar egal welche Stufe gerade offen ist — dieselben Werte wie das
+  Faktor-Feld im Rechner.
 - **Chat-Zeile** mit oder ohne FP-Beträge, Bauwerk als vollem Namen, Kürzel
   oder eigenem Kürzel; eine **Sammlung** fasst Zeilen mehrerer Bauwerke zu
   einer Nachricht zusammen.
