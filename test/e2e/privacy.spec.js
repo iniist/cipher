@@ -358,6 +358,11 @@ test.describe("Barrierefreiheit", () => {
     await expect(page.locator("#settings")).toBeVisible();
     await page.keyboard.press("Tab");
     await expect(page.locator("#playerName")).toBeFocused();
+    // Dann die Faktoren der Gilde, Kupfer vor Gold.
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#guildFactorCopper")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#guildFactorGold")).toBeFocused();
     await page.keyboard.press("Tab");
     const next = await page.evaluate(() => document.activeElement.dataset.mode);
     expect(next).toBe("light");
