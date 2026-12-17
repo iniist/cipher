@@ -197,7 +197,7 @@
       <p>Weil der Arche-Bonus dem Förderer gehört und nicht dem Bauwerk, lässt sich hinter „Faktor oder FP je Platz“ jeder Platz einzeln einstellen.</p>
       <ul class="ticks">
         <li>Schnellwahl: 1,80 · 1,85 · 1,90 · 1,92 · 1,95 · 2,00 auf Kupfer-Stufen, 1,00 · 1,20 · 1,30 · 1,50 · 1,75 · 2,00 auf Gold-Stufen — erlaubt ist alles von 1,00 bis 2,00.</li>
-        <li>Kupfer- und Gold-Stufen haben je einen eigenen Faktor: Auf Gold-Stufen zählt der Gold-Mäzen-Bonus, nicht die Arche. cipher nimmt automatisch den passenden.</li>
+        <li>Kupfer- und Gold-Stufen haben je einen eigenen Faktor: Auf Gold-Stufen zählt nur der Gold-Mäzen-Bonus, und der ist meist kleiner. cipher nimmt automatisch den passenden.</li>
         <li>Je Platz wahlweise als Faktor oder als fester FP-Betrag, etwa wenn jemand einen Platz mit krummer Summe übernimmt.</li>
         <li>Ein Platz <em>folgt</em> dem Wert oben, bis du ihn anfasst — danach ist er <em>angepasst</em>. „Alle wieder angleichen“ holt alle zurück.</li>
         <li>Kein Schieberegler, der beim Scrollen versehentlich springt.</li>
@@ -221,7 +221,7 @@
         <li>Mehr eingezahlt als nötig? „Überzahlt? Faktor anpassen“ senkt den Faktor für alle offenen Plätze gleich, bis sie trotzdem sicher passen. Wahlweise bleiben ein paar FP zum Leveln für dich, oder der letzte Platz schließt die Stufe ab und den Rest teilen sich alle Plätze — keiner zahlt drauf.</li>
         <li>Ein Balken zeigt die Aufteilung auf deine FP (grün) und die Mäzen-Plätze.</li>
         <li>Unter der Tabelle: Gesamt, Förderer, Eigen in FP und Prozent — grün sind überall deine eigenen FP — und ein Kasten, der erklärt, wann du was einzahlst.</li>
-        <li>Die Gesamt-FP einer Stufe trägst du einmal aus dem Förderfenster ein. Seit dem Prestige-Update rechnet cipher daraus jeden Platz so, wie ihn das Spiel zeigt, und merkt sich die Zahl.</li>
+        <li>Die Kosten jeder Stufe kennt cipher und rechnet daraus jeden Platz so, wie ihn das Spiel zeigt. Nur wenn sie fehlen, etwa bei Gold über Stufe 500, trägst du die Gesamt-FP einmal aus dem Förderfenster ein.</li>
       </ul>
     </div>
   </article>
@@ -317,8 +317,8 @@
         <h3>Faktor</h3>
         <dl>
           <dt>Arche-Faktor</dt><dd>1,00 bis 2,00, als Stepper, Eingabe oder Schnellwahl.</dd>
-          <dt>Faktor je Platz</dt><dd>P1 bis P5 einzeln, folgt sonst dem Wert oben.</dd>
-          <dt>FP je Platz</dt><dd>Statt eines Faktors ein fester Betrag für einzelne Plätze.</dd>
+          <dt>Faktor je Platz</dt><dd>Jeder Platz einzeln, folgt sonst dem Wert oben.</dd>
+          <dt>FP je Platz</dt><dd>Statt eines Faktors ein fester Betrag, er gilt für diese eine Stufe.</dd>
           <dt>Alle angleichen</dt><dd>Setzt alle Plätze zurück auf den gemeinsamen Faktor.</dd>
         </dl>
       </div>
@@ -329,7 +329,7 @@
           <dt>Schon im Bauwerk</dt><dd>Deine FP und die anderer; Fremdeinzahlungen landen von selbst auf ihrem Platz.</dd>
           <dt>Überzahlt</dt><dd>Ein gemeinsamer Faktor, der zu dem passt, was schon drin ist; auf Wunsch levelt P5 mit.</dd>
           <dt>Sichern / Σ</dt><dd>Letzte Spalte: Schritt je Platz, darunter der laufende Stand deiner FP.</dd>
-          <dt>Eigene Zahlen</dt><dd>Gesamtkosten und P1 selbst eintragen, wo der Datensatz schweigt.</dd>
+          <dt>Eigene Zahlen</dt><dd>Gesamtkosten selbst eintragen, wo der Datensatz schweigt.</dd>
         </dl>
       </div>
       <div class="card reveal">
@@ -367,37 +367,11 @@
     </div>
   </section>
 
-  <!-- ------------------------------------------------------ Kurz gefragt -->
-  <section class="faq" aria-labelledby="faqTitle">
-    <h2 class="section-title reveal" id="faqTitle">Kurz gefragt</h2>
-    <p class="section-lead reveal">Was beim Fördern in Forge of Empires immer wieder gefragt wird — und was cipher dazu beiträgt.</p>
-
-    <div class="faq-list">
-      <div class="qa reveal">
-        <h3>Was rechnet cipher genau?</h3>
-        <p>Du wählst ein Legendäres Bauwerk, die Stufe und deinen Arche-Faktor. cipher zeigt dann für die Mäzenplätze P1 bis P5 die Belohnung, die Kosten samt Arche-Bonus und was du vorab einzahlen musst, damit dir niemand einen Platz wegschnappt — dazu Eigenanteil und Fremdkapital in FP.</p>
-      </div>
-      <div class="qa reveal">
-        <h3>Wie wirkt der Arche-Faktor, etwa 1,9?</h3>
-        <p>Der Faktor sagt, wie viel ein Förderer für einen Platz einzahlt. P1 der Arche auf Stufe 80 bringt 1.375 FP; mit Faktor 1,9 sind dafür 2.613 FP fällig. Einstellen lässt sich alles von 1,00 bis 2,00 — auch für jeden Platz einzeln.</p>
-      </div>
-      <div class="qa reveal">
-        <h3>Was heißt „Mäzenplätze sichern“?</h3>
-        <p>Du zahlst vorab so viele FP ein, dass der Rest der Stufe nicht mehr reicht, um einen Platz zu überbieten. Wie viel das je Platz ist, steht in der letzten Spalte des Förderplans — als Schritt oder als laufender Stand.</p>
-      </div>
-      <div class="qa reveal">
-        <h3>Welche Bauwerke kennt cipher?</h3>
-        <p>Alle 49 Legendären Bauwerke aus 24 Zeitaltern — die Arche ebenso wie das Observatorium oder die Arktische Orangerie. Fehlen dem Datensatz für eine sehr hohe Stufe die Kosten, trägst du die Zahlen aus dem Förderfenster selbst ein.</p>
-      </div>
-      <div class="qa reveal">
-        <h3>Kostet cipher etwas, brauche ich ein Konto?</h3>
-        <p>Nein. cipher ist kostenlos, ohne Konto und ohne Werbung. Gerechnet wird im Browser, am Telefon wie am Rechner; auf Wunsch lässt er sich als App auf den Startbildschirm legen.</p>
-      </div>
-      <div class="qa reveal">
-        <h3>Ist cipher ein offizielles Tool?</h3>
-        <p>Nein. cipher ist ein inoffizielles Fan-Projekt ohne Verbindung zu InnoGames. Die Werte stammen aus dem Forge of Empires Wiki — im Zweifel gilt, was das Spiel anzeigt.</p>
-      </div>
-    </div>
+  <!-- ---------------------------------------------------- Zum Nachlesen -->
+  <section class="more reveal" aria-labelledby="moreTitle">
+    <h2 class="section-title" id="moreTitle">Neu beim Fördern?</h2>
+    <p class="section-lead">Was Plätze, Faktor und Sichern bedeuten, steht mit Beispielen auf einer eigenen Seite.</p>
+    <a class="btn ghost" href="/foerdern">Fördern einfach erklärt</a>
   </section>
 
   <section class="closing reveal">

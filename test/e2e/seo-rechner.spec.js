@@ -76,10 +76,10 @@ test("Erklaerung und Fragen stehen als Text im Dokument", async ({ page }) => {
   await expect(page.locator("#howTitle")).toHaveText("So funktioniert der Förderrechner");
   await expect(page.locator("#faqTitle")).toHaveText("Häufige Fragen");
   const questions = page.locator(".faq summary");
-  expect(await questions.count()).toBeGreaterThanOrEqual(5);
-  // Obergrenze gegen eine ausufernde Liste; die neunte Frage (Handy)
-  // beantwortet die Suchanfrage „foe rechner handy“.
-  expect(await questions.count()).toBeLessThanOrEqual(10);
+  // Hier nur das Noetigste, alles Weitere steht auf /foerdern.
+  expect(await questions.count()).toBeGreaterThanOrEqual(3);
+  expect(await questions.count()).toBeLessThanOrEqual(5);
+  await expect(page.locator(".info .faq-more a")).toHaveAttribute("href", "/foerdern");
 
   // Zugeklappt, aber mit einem Tipp lesbar.
   const first = page.locator(".faq details").first();

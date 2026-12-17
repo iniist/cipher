@@ -1366,6 +1366,7 @@ tr.taken td:not(:first-child):not(.pre) { opacity: .6 }
 .faq summary:focus-visible { outline: 3px solid var(--warn); outline-offset: 2px }
 .faq details p { margin: 0 0 12px 19px; color: var(--dim) }
 :root[data-theme="contrast"] .faq details p { color: var(--ink) }
+.info .faq-more { margin: 16px 0 4px }
 @media (prefers-reduced-motion: reduce) { .faq summary::before { transition: none } }
 
 /* ----------------------------------------------------- Rechtliche Seiten */
