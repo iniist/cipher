@@ -304,7 +304,7 @@
    * und Plaetzen — gilt ueberall gleich.
    */
   var WORLD_FIELDS = ["building", "level", "factor", "goldFactor", "enabled", "taken", "slotsFor",
-    "slotFactors", "slotPays", "ownPaid", "ownPaidFor", "foreign", "fit", "fitLevel", "chatMode", "chatFactor"];
+    "slotFactors", "slotPays", "slotPaysFor", "ownPaid", "ownPaidFor", "foreign", "fit", "fitLevel", "chatMode", "chatFactor"];
 
   /**
    * Die Welt, die zuerst gewaehlt wurde ("home"), behaelt die Schluessel, die
@@ -411,6 +411,10 @@
     slotFactors: normaliseSlotFactors(stored.slotFactors),
     // Getippter Betrag je Platz; null heisst "aus dem Faktor gerechnet".
     slotPays: normaliseSlotPays(stored.slotPays),
+    // Zu welchem Bauwerk und welcher Stufe die Betraege gehoeren. Ein Betrag
+    // ist eine Einzahlung und damit nach dem Leveln erledigt; ein eigener
+    // Faktor ist eine Absprache und bleibt. null heisst: kein Betrag.
+    slotPaysFor: null,
     // In welcher Einheit die Zeilen des Blocks gelesen und getippt werden.
     slotUnit: stored.slotUnit === "fp" ? "fp" : "factor",
     slotsOpen: stored.slotsOpen === true,
@@ -449,6 +453,7 @@
     chatFactor: stored.chatFactor === true
   };
   state.slotsFor = slotsForOf(stored);
+  state.slotPaysFor = slotPaysForOf(stored);
 
   // Ein Platz traegt entweder einen Faktor oder einen Betrag, nie beides —
   // es ist eine Zahl in zwei Einheiten, und zwei Quellen fuer dieselbe Zahl
@@ -537,6 +542,7 @@
   function setSlotPay(index, amount) {
     state.slotPays[index] = amount;
     state.slotFactors[index] = null;
+    state.slotPaysFor = ownPaidKey();
   }
 
   /** Einen Platz wieder dem Wert oben folgen lassen. */
@@ -630,6 +636,13 @@
     var changed = normaliseEnabled(stored.enabled).indexOf(false) >= 0 ||
       normaliseTaken(stored.taken).indexOf(true) >= 0;
     return changed ? state.building + ":" + state.level : null;
+  }
+
+  /** Dasselbe fuer getippte Betraege je Platz, auch aus einem aelteren Stand. */
+  function slotPaysForOf(stored) {
+    if (typeof stored.slotPaysFor === "string") return stored.slotPaysFor;
+    var any = state.slotPays.some(function (pay) { return pay != null; });
+    return any ? state.building + ":" + state.level : null;
   }
 
   /**
@@ -1738,6 +1751,14 @@
       state.enabled = normaliseEnabled(null);
       state.taken = normaliseTaken(null);
       state.slotsFor = null;
+    }
+
+    // Ein getippter Betrag je Platz ebenso: auf der naechsten Stufe hat dort
+    // noch niemand eingezahlt, und stehen gelassen kaeme er als falscher
+    // Preis in die Chat-Zeile. Eigene Faktoren bleiben.
+    if (state.slotPaysFor != null && state.slotPaysFor !== ownPaidKey()) {
+      state.slotPays = normaliseSlotPays(null);
+      state.slotPaysFor = null;
     }
 
     // Ein eingetragener Stand gehoert zu genau einer Stufe.

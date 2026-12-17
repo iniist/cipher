@@ -542,6 +542,63 @@ test.describe("Einen Betrag eintragen", () => {
   });
 });
 
+test.describe("Ein Betrag gilt nur fuer Bauwerk und Stufe", () => {
+  test("auf der naechsten Stufe folgt der Platz wieder, auch in der Chat-Zeile", async ({ page }) => {
+    await frontenac(page);
+    await unit(page, "fp").click();
+    await value(page, 1).fill("7000");
+    await expect(page.locator("#chatPoints")).toContainText("P2(7000)");
+
+    await page.click("#levelUp");
+    await expect(state(page, 1)).toHaveText("folgt");
+    await expect(hint(page, 1)).toHaveText("≙ Faktor 2,00");
+    await expect(page.locator("#slotsBadge")).toBeHidden();
+    await expect(page.locator("#chatPoints")).not.toContainText("P2(7000)");
+
+    // Zurueck ist auch ein Wechsel: der Betrag kommt nicht wieder.
+    await page.click("#levelDown");
+    await expect(state(page, 1)).toHaveText("folgt");
+    await expect(value(page, 1)).toHaveValue("7.980");
+  });
+
+  test("auf einem anderen Bauwerk ebenso", async ({ page }) => {
+    await frontenac(page);
+    await unit(page, "fp").click();
+    await value(page, 1).fill("7000");
+
+    await page.locator("#building").selectOption("Tower_of_Babel", { force: true });
+    await expect(state(page, 1)).toHaveText("folgt");
+    await expect(page.locator("#slotsBadge")).toBeHidden();
+  });
+
+  test("ein eigener Faktor bleibt beim Stufenwechsel stehen", async ({ page }) => {
+    await frontenac(page);
+    await value(page, 2).fill("1,85");
+    await unit(page, "fp").click();
+    await value(page, 1).fill("7000");
+
+    await page.click("#levelUp");
+    await expect(state(page, 1)).toHaveText("folgt");
+    await expect(state(page, 2)).toHaveText("angepasst");
+    await expect(hint(page, 2)).toHaveText("≙ Faktor 1,85");
+  });
+
+  test("ein aelterer Stand ohne Schluessel behaelt seinen Betrag bis zum Wechsel", async ({ page }) => {
+    await page.goto("/index.html");
+    await page.evaluate(() => localStorage.setItem("cipher:state", JSON.stringify({
+      building: "Atomium", level: 198, factor: 200, slotPays: [null, 7000, null, null, null]
+    })));
+    await page.reload();
+    await expect(value(page, 1)).toHaveValue("7.000");
+    // Einmal gespeichert, gilt der Schluessel auch nach dem naechsten Laden.
+    await page.reload();
+    await expect(value(page, 1)).toHaveValue("7.000");
+
+    await page.click("#levelUp");
+    await expect(state(page, 1)).toHaveText("folgt");
+  });
+});
+
 test.describe("Wenn der Betrag nicht passt", () => {
   test("ein Platz, der einen ueber sich ueberholt, wird gemeldet", async ({ page }) => {
     await frontenac(page);
