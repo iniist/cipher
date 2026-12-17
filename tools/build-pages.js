@@ -293,6 +293,7 @@ ${tableRows}
   <p>cipher ist ein inoffizielles Fan-Projekt und steht in keiner Verbindung zur InnoGames GmbH. „Forge of Empires“ ist eine Marke der InnoGames GmbH.</p>
   <nav class="foot-links" aria-label="Weiteres">
     <a href="/">Förderrechner</a>
+    <a href="/foerdern">Fördern erklärt</a>
     <a href="/rundgang">Rundgang</a>
     <a href="./impressum.html">Impressum</a>
     <a href="./datenschutz.html">Datenschutz</a>

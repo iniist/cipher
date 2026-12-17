@@ -36,6 +36,11 @@ const ENTRIES = [
     </image:image>`
   },
   {
+    loc: "/foerdern",
+    sources: ["foerdern.html", "foerdern.css", "foerdern.js", "lg.css"],
+    extra: ""
+  },
+  {
     loc: "/rundgang",
     sources: ["rundgang.html", "rundgang.css", "rundgang.js", "bilder/ueberblick.webp"],
     extra: `    <image:image>

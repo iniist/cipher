@@ -6,7 +6,7 @@
 const { test, expect } = require("@playwright/test");
 const { nameEintragen, themaWaehlen } = require("./menue");
 
-const PAGES = ["/index.html", "/impressum.html", "/datenschutz.html", "/rundgang.html"];
+const PAGES = ["/index.html", "/impressum.html", "/datenschutz.html", "/rundgang.html", "/foerdern.html"];
 
 test.describe("keine externen Anfragen", () => {
   for (const path of PAGES) {

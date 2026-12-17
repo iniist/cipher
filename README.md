@@ -122,6 +122,7 @@ styles.css          Darstellung, sechs Themes über data-theme
 rundgang.*          Vorstellungsseite; Bilder in bilder/ via tools/screenshots.js
 arche.html, …       Bauwerksseiten mit allen Stufen (erzeugt, tools/build-pages.js)
 lg.css              Darstellung der Bauwerksseiten
+foerdern.*          Fördern erklärt: Grundlagen, Faktor, Sichern, Bedienung (Farben aus lg.css)
 sitemap.xml         Erzeugt von tools/sitemap.js, lastmod aus Git
 <32 Hex>.txt        IndexNow-Schlüssel (tools/indexnow.js)
 umzug.*             Übernimmt den Speicher von der alten Adresse cipher-calc.netlify.app
