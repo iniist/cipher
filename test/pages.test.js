@@ -56,6 +56,10 @@ test("die Bauwerksseiten zeigen jede Stufe bis zur hoechsten", () => {
 test("der Rechner verlinkt jede Bauwerksseite", () => {
   const html = read("index.html");
   for (const page of PAGES) assert.match(html, new RegExp(`href="/${page.slug}"`), page.slug);
+  // Der Satz davor nennt beide Zahlen, damit die Liste nicht so klingt, als
+  // kenne cipher nur diese Bauwerke.
+  assert.ok(html.includes(`alle ${DATA.buildings.length} Legendären Bauwerke`));
+  assert.equal(PAGES.length, 6, "Zahl der Tabellen im Satz auf der Startseite anpassen");
 });
 
 test("die Sitemap nennt genau die Seiten, die in den Index sollen", () => {
