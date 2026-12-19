@@ -1852,7 +1852,7 @@
    * nicht und nimmt null an — dann gibt es auch nichts zu pruefen.
    */
   function alreadyInside(plan) {
-    if (state.ownPaid == null && !foreignAmounts().length) return 0;
+    if (state.ownPaid == null && !foreignAmounts().length && !plan.overpaid.length) return 0;
     var inside = plan.ownPaid;
     plan.rows.forEach(function (row) {
       if (row.taken || row.foreign) inside += row.contribution;
@@ -1870,12 +1870,15 @@
    */
   function renderStand(plan) {
     var amounts = foreignAmounts();
+    var overpaid = plan.overpaid.map(function (slot) { return "P" + slot; });
     if (document.activeElement !== $("ownPaid")) {
       $("ownPaid").value = state.ownPaid == null ? "" : formatNumber(state.ownPaid);
     }
-    $("ownPaid").placeholder = amounts.length ? "0" : "leer = der Reihe nach gesichert";
+    $("ownPaid").placeholder = amounts.length || overpaid.length ? "0" : "leer = der Reihe nach gesichert";
     $("ownPaidHint").textContent = amounts.length
       ? "Mit FP von anderen rechnet cipher vom jetzigen Stand aus. Trag ein, was du selbst schon drin hast — leer heißt 0."
+      : overpaid.length
+      ? joinSlots(overpaid) + (overpaid.length > 1 ? " haben" : " hat") + " mehr eingezahlt als vorgesehen, darum rechnet cipher vom jetzigen Stand aus. Trag ein, was du selbst schon drin hast — leer heißt 0."
       : "Haben die vergebenen Plätze eingezahlt, bevor du gesichert hast? Trag ein, was du selbst schon drin hast (auch 0) — dann rechnet cipher vom jetzigen Stand aus.";
     renderForeign(plan);
     renderFit(plan);

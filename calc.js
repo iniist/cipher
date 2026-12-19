@@ -784,6 +784,8 @@
    *   `foreignPlaces` nennt fuer jede Fremdeinzahlung in der Reihenfolge von
    *   options.foreign den Platz (1-5), den sie haelt, oder null;
    *   `foreignLoose` ist die Summe der Fremdeinzahlungen ohne Platz.
+   *   `overpaid` nennt die vergebenen Plaetze (1-7), die mehr eingezahlt
+   *   haben als vorgesehen; mit ihnen rechnet der Plan vom jetzigen Stand aus.
    *   `upfront` ist die ganze Vorleistung, auch die vor schon vergebenen
    *   Plaetzen; `upfrontOpen` nur die, die fuer noch offene Plaetze aussteht.
    */
@@ -828,6 +830,21 @@
 
     // Was die Foerderer tatsaechlich einzahlen — das steht so im Plan.
     var payments = paymentsFor(rewards);
+
+    // Vergebene Plaetze, die mehr eingezahlt haben, als der Plan fuer sie
+    // vorsieht (reingesnipt). "Der Reihe nach gesichert" kann dann nicht
+    // stimmen: es naehme an, du haettest schon vor ihnen so viel eingezahlt,
+    // dass der ueberhoehte Betrag sicher ist. Das waere mehr als dein ganzer
+    // Anteil, und fuer die restlichen Plaetze bliebe nichts (Arche Gold 194:
+    // P1 19.580, P2 18.964 -> P3 und P4 "passt nicht", im Spiel passten sie
+    // aber). Wie Fremdeinzahlungen beschreiben sie
+    // einen Stand; ohne eigene Angabe hast du darin noch nichts.
+    var overpaid = [];
+    rewards.forEach(function (reward, index) {
+      if (!enabled[index] || !taken[index] || !isFixed(index) || !(reward > 0)) return;
+      if (Math.floor(fixed[index]) > contribution(reward, factorFor(index))) overpaid.push(index + 1);
+    });
+    if (overpaid.length && ownPaid == null) ownPaid = 0;
 
     // Wo die Fremdeinzahlungen landen. Einmal, nicht je Absicherung: der
     // Platz haengt an dem, was die Gilde tatsaechlich zahlt.
@@ -907,6 +924,7 @@
         remainder: remaining,
         foreignPlaces: [],
         foreignLoose: 0,
+        overpaid: [],
         anyTooTight: anyTooTight,
         anyOutOfOrder: markOutOfOrder(rows)
       };
@@ -1011,6 +1029,7 @@
         remainder: remaining,
         foreignPlaces: placed.places,
         foreignLoose: placed.loose,
+        overpaid: overpaid,
         anyTooTight: anyTooTight,
         anyOutOfOrder: markOutOfOrder(rows)
       };

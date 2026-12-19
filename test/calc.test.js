@@ -953,8 +953,12 @@ test("buildPlan: mit eigenem Stand rechnet der Plan vom jetzigen Bauwerk aus", (
     enabled: allOn,
     taken: [true, true, false, false, false]
   };
+  // P1 und P2 haben mehr gezahlt als vorgesehen: das ist ein Stand, auch
+  // ohne eigene Angabe. Frueher hiess das "passt nicht" fuer P3.
   const classic = Calc.buildPlan(base);
-  assert.equal(classic.rows[2].tooTight, true);
+  assert.equal(classic.rows[2].tooTight, false);
+  assert.deepEqual(classic.overpaid, [1, 2]);
+  assert.deepEqual(classic, Calc.buildPlan({ ...base, ownPaid: 0 }));
 
   const now = Calc.buildPlan({ ...base, ownPaid: 0 });
   assert.equal(now.anyTooTight, false);
@@ -1245,4 +1249,38 @@ test("fitPlan: eigene Faktoren je Platz zaehlen nicht, getippte Betraege schon",
   const fixed = Calc.fitPlan({ ...over, ownPaid: 9300, payments: [null, null, null, 120, null] });
   assert.equal(fixed.plan.rows[3].contribution, 120);
   assert.equal(fixed.plan.anyTooTight, false);
+});
+
+test("buildPlan: reingesnipte, ueberzahlte P1/P2 senken den Eigenanteil (Arche Gold 194)", () => {
+  // Echte Stufe aus dem Spiel: 144.746 FP, P1 19.580 und P2 18.964 haben
+  // weit ueber dem Plan eingezahlt. P3 bis P7 wurden danach genau so belegt,
+  // wie unten gerechnet, und der eigene Anteil war am Ende 102.890.
+  const total = 144746;
+  const rewards = Calc.rewardsFromCost(total, 194, true);
+  const base = {
+    total,
+    rewards,
+    p1: rewards[0],
+    factor: 120,
+    payments: [19580, 18964, null, null, null, null, null],
+    enabled: [true, true, true, true, true, true, true],
+    taken: [true, true, false, false, false, false, false]
+  };
+  const plan = Calc.buildPlan(base);
+  assert.deepEqual(plan.overpaid, [1, 2]);
+  assert.equal(plan.anyTooTight, false);
+  assert.deepEqual(plan.rows.map((row) => row.contribution), [19580, 18964, 2527, 632, 126, 22, 5]);
+  assert.deepEqual(plan.rows.map((row) => row.offered), [false, false, true, true, true, true, true]);
+  assert.equal(plan.ownShare, 102890);
+  assert.equal(plan.ownShare, plan.upfront + plan.remainder);
+
+  // Wer selbst schon etwas drin hat, traegt es ein; der Anteil bleibt gleich.
+  const withOwn = Calc.buildPlan({ ...base, ownPaid: 50000 });
+  assert.equal(withOwn.ownShare, 102890);
+  assert.equal(withOwn.upfrontOpen, plan.upfrontOpen - 50000);
+
+  // Zahlen P1 und P2 genau den Plan, bleibt es bei "der Reihe nach gesichert".
+  const plain = Calc.buildPlan({ ...base, payments: [null, null, null, null, null, null, null] });
+  assert.deepEqual(plain.overpaid, []);
+  assert.equal(plain.ownPaid, 0);
 });
