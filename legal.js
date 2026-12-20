@@ -14,7 +14,7 @@
   /** Jede weitere Spielwelt legt ihren Teil unter diesem Anfang ab. */
   var WORLD_PREFIX = "cipher:w:";
   var LEGACY_KEYS = ["lgr-state", "lgr-t", "lgr-p1"];
-  var THEMES = ["light", "dark", "contrast", "writer", "space", "forge"];
+  var THEMES = ["light", "dark", "contrast", "writer", "space", "forge", "night"];
 
   /** Das Theme anzeigen. */
   function showTheme(theme) {

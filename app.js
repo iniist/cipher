@@ -78,7 +78,7 @@
     return Calc.maxLevelOf(buildingId) || LEVEL_MAX;
   }
 
-  var THEMES = ["light", "dark", "contrast", "writer", "space", "forge"];
+  var THEMES = ["light", "dark", "contrast", "writer", "space", "forge", "night"];
   var DEFAULT_BUILDING = "The_Arc";
   var MAX_FAVORITES = 12;
 

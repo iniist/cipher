@@ -182,7 +182,7 @@ async function main() {
     await context.close();
 
     // ---- Sechs Darstellungen
-    for (const theme of ["dark", "light", "contrast", "writer", "space", "forge"]) {
+    for (const theme of ["dark", "light", "contrast", "writer", "space", "forge", "night"]) {
       context = await browser.newContext({ ...phone, viewport: { width: 393, height: 620 } });
       page = await open(context, null, theme);
       await save(await page.screenshot(), "theme-" + theme);

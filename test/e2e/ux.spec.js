@@ -123,7 +123,7 @@ test.describe("Favoritenliste", () => {
     await page.setViewportSize({ width: 430, height: 900 });
     await seedFavorites(page, FULL_LIST);
 
-    for (const theme of ["dark", "light", "contrast", "writer", "space", "forge"]) {
+    for (const theme of ["dark", "light", "contrast", "writer", "space", "forge", "night"]) {
       await themaWaehlen(page, theme);
       // Der Wechsel laeuft als Uebergang: erst messen, wenn das Theme steht.
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
@@ -494,7 +494,7 @@ test.describe("Grün heißt deine FP", () => {
   // Früher war die Zahl im Kasten grün, der Eigenanteil darunter rot und die
   // Förderer-Summe wieder grün. Jetzt trägt alles, was du zahlst, dieselbe
   // Farbe, in jedem Theme — und nichts anderes trägt sie.
-  for (const theme of ["dark", "light", "contrast", "writer", "space", "forge"]) {
+  for (const theme of ["dark", "light", "contrast", "writer", "space", "forge", "night"]) {
     test(`im Theme ${theme} einheitlich`, async ({ page }) => {
       await page.goto("/index.html");
       await themaWaehlen(page, theme);
@@ -530,7 +530,7 @@ test.describe("Grün heißt deine FP", () => {
       // "Sicher" ist ein Status, kein Betrag: auf dunklem Grund ein helleres
       // Grün als Fläche. Auf hellem Grund steht es im kräftigen Grün mit
       // weißer Schrift — ein Pastell wäre dort unlesbar.
-      if (theme === "dark" || theme === "space" || theme === "forge") {
+      if (theme === "dark" || theme === "space" || theme === "forge" || theme === "night") {
         expect(farben.sicher).not.toBe(farben.eigen);
       } else {
         expect(farben.sicher).toBe(farben.eigen);

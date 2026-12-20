@@ -1,11 +1,12 @@
 /*!
  * cipher — Darstellung
  *
- * Sechs Themes ueber das Attribut data-theme am <html>: dark (Blaupause),
+ * Sieben Themes ueber das Attribut data-theme am <html>: dark (Blaupause),
  * light (Weisspause), contrast (Schwarz auf Weiss, maximaler Kontrast),
  * writer (Papier: warmes, liniertes Schreibpapier), space (Weltall:
  * Neon auf Sternenhimmel) und forge (Schmiede: Holz und Messing, angelehnt
- * an die Farben des Spiels).
+ * an die Farben des Spiels) und night (Nacht: ruhiges Fast-Schwarz mit
+ * Mint als einzigem Akzent, ohne Raster und Effekte).
  * Alle Farben laufen ueber Custom Properties, damit ein Theme nur die
  * Variablen neu belegen muss.
  */
@@ -195,6 +196,36 @@
   color-scheme: dark;
 }
 
+:root[data-theme="night"] {
+  /* Nacht (dunkel, ruhig). Fast-Schwarz statt Blau, kein Raster, keine
+     Effekte — fuer abends am Handy. Mint ist der einzige Akzent; die
+     Statusfarben bleiben gedaempft, damit nichts leuchtet. */
+  --bg: #0b0d10;
+  --panel: #14181d;
+  --field: #1a1f26;
+  --ink: #e8ecf1;
+  --dim: #8b96a3;
+  --grid: transparent;
+  --grid-fine: transparent;
+  --frame: #5eead4;
+  --btn: #5eead4;
+  --btn-ink: #0b0d10;
+  --on-accent: #0b0d10;
+  --gold: #e9c46a;
+  --silver: #c3cbd4;
+  --bronze: #e09a6b;
+  --iron: #97a2ae;
+  --own: #4ade80;
+  --danger: #f87171;
+  --safe: #bbf7d0;
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --field-border: #2a313a;
+  --shadow: inset 0 1px 0 rgba(255, 255, 255, .03), 0 8px 22px rgba(0, 0, 0, .45);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, .4);
+  color-scheme: dark;
+}
+
 /* ------------------------------------------------------------- Grundlage */
 
 *, *::before, *::after { box-sizing: inherit }
@@ -259,6 +290,8 @@ body {
   background-repeat: no-repeat;
 }
 :root[data-theme="forge"] :is(h1:not(.sub), .brand) { color: var(--gold); text-shadow: 0 2px 0 #1e0f02, 0 0 14px rgba(0, 0, 0, .4) }
+/* Nacht: Panels nur mit leisem Rand, Mint bleibt Knoepfen und Auswahl. */
+:root[data-theme="night"] .panel { border-color: #262d36 }
 :root[data-theme="forge"] .panel {
   border-width: 2px;
   background-image: linear-gradient(rgba(255, 200, 120, .06), transparent 40%);
@@ -1179,6 +1212,7 @@ tr.taken td:not(:first-child):not(.pre) { opacity: .6 }
 :root[data-theme="writer"] .lump { background: rgba(61, 107, 55, .07) }
 :root[data-theme="space"] .lump { background: rgba(57, 255, 159, .07); box-shadow: 0 0 14px rgba(57, 255, 159, .2) }
 :root[data-theme="forge"] .lump { background: rgba(168, 204, 60, .08) }
+:root[data-theme="night"] .lump { background: rgba(74, 222, 128, .06) }
 :root[data-theme="contrast"] .lump { border-width: 2px; border-color: #000; background: none }
 .lump[hidden] { display: none }
 .lump-n { flex-shrink: 0; text-align: center; min-width: 6.5ch }

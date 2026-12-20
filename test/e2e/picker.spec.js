@@ -320,7 +320,7 @@ test.describe("Darstellung", () => {
     expect(overflow).toBe(0);
   });
 
-  for (const theme of ["light", "dark", "contrast", "writer", "space", "forge"]) {
+  for (const theme of ["light", "dark", "contrast", "writer", "space", "forge", "night"]) {
     test(`das Blatt ist im Theme ${theme} deckend`, async ({ page }) => {
       await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
       await page.click("#buildingPick");
