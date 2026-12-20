@@ -378,7 +378,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 0 16px 40px }
   position: relative;
   flex: 0 0 auto;
   width: 170px;
-  margin: 0 -22px;
+  margin: 0 -28px;
   padding: 6px;
   border-radius: 16px;
   background: var(--wood-dark);
@@ -400,14 +400,21 @@ main { max-width: 1080px; margin: 0 auto; padding: 0 16px 40px }
   font-size: .9rem;
   box-shadow: 0 2px 0 var(--wood-deep);
 }
-.fan figure:nth-child(1) { --r: -15deg; --y: 34px }
-.fan figure:nth-child(2) { --r: -9deg;  --y: 12px }
-.fan figure:nth-child(3) { --r: -3deg;  --y: 0 }
-.fan figure:nth-child(4) { --r: 3deg;   --y: 0 }
-.fan figure:nth-child(5) { --r: 9deg;   --y: 12px }
-.fan figure:nth-child(6) { --r: 15deg;  --y: 34px }
+.fan figure:nth-child(1) { --r: -15deg; --y: 40px }
+.fan figure:nth-child(2) { --r: -10deg; --y: 18px }
+.fan figure:nth-child(3) { --r: -5deg;  --y: 5px }
+.fan figure:nth-child(4) { --r: 0deg;   --y: 0 }
+.fan figure:nth-child(5) { --r: 5deg;   --y: 5px }
+.fan figure:nth-child(6) { --r: 10deg;  --y: 18px }
+.fan figure:nth-child(7) { --r: 15deg;  --y: 40px }
 .fan figure:hover, .fan figure.lit { z-index: 5; transform: rotate(0deg) translateY(-18px) scale(1.08) }
 .js .fan figure.reveal:not(.in) { transform: rotate(0deg) translateY(60px); opacity: 0 }
+
+/* Sieben Karten brauchen knapp 870px; darunter etwas schmaler, damit der
+   Faecher nicht ueber den Rand ragt. */
+@media (min-width: 860px) and (max-width: 979px) {
+  .fan figure { width: 150px; margin: 0 -24px }
+}
 
 /* Schmal: statt Faecher eine Reihe zum Wischen. */
 @media (max-width: 859px) {

@@ -1852,7 +1852,7 @@
    * nicht und nimmt null an — dann gibt es auch nichts zu pruefen.
    */
   function alreadyInside(plan) {
-    if (state.ownPaid == null && !foreignAmounts().length && !plan.overpaid.length) return 0;
+    if (state.ownPaid == null && !foreignAmounts().length && !(plan && plan.overpaid.length)) return 0;
     var inside = plan.ownPaid;
     plan.rows.forEach(function (row) {
       if (row.taken || row.foreign) inside += row.contribution;
@@ -1870,7 +1870,8 @@
    */
   function renderStand(plan) {
     var amounts = foreignAmounts();
-    var overpaid = plan.overpaid.map(function (slot) { return "P" + slot; });
+    // Ohne Kosten (Stufe nicht im Datensatz) gibt es keinen Plan.
+    var overpaid = plan ? plan.overpaid.map(function (slot) { return "P" + slot; }) : [];
     if (document.activeElement !== $("ownPaid")) {
       $("ownPaid").value = state.ownPaid == null ? "" : formatNumber(state.ownPaid);
     }

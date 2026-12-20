@@ -45,7 +45,7 @@ Eine bebilderte Vorstellung aller Funktionen steht unter
 - **Favoriten**, die beim Leveln mitwandern, und eigener Stand für jede der
   **24 deutschen Welten**.
 - Stufe wahlweise als aktuelle oder als geförderte Stufe lesbar.
-- Sechs Darstellungen inklusive Kontrastmodus, vollständig per Tastatur und
+- Sieben Darstellungen inklusive Kontrastmodus, vollständig per Tastatur und
   Screenreader bedienbar, eigenes Layout für Telefone im Querformat.
 - Als App installierbar (Web-App-Manifest; bewusst ohne Service Worker, damit
   niemand auf einem alten Datensatz hängen bleibt).
@@ -118,7 +118,7 @@ app.js              Oberfläche: DOM, Ereignisse, Easter Eggs
 calc.js             Rechenkern, reine Funktionen
 data.js             Datensatz der Legendären Bauwerke (generiert)
 abbr.js             Kürzel je Bauwerk (von Hand gepflegt)
-styles.css          Darstellung, sechs Themes über data-theme
+styles.css          Darstellung, sieben Themes über data-theme
 rundgang.*          Vorstellungsseite; Bilder in bilder/ via tools/screenshots.js
 arche.html, …       Bauwerksseiten mit allen Stufen (erzeugt, tools/build-pages.js)
 lg.css              Darstellung der Bauwerksseiten

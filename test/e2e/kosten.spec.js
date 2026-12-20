@@ -44,6 +44,9 @@ test("Gold-Stufe: 7 Plätze, eigener Faktor mit 1,00 als Vorgabe", async ({ page
 });
 
 test("über der Tabelle fragt cipher nach den Gesamt-FP", async ({ page }) => {
+  // Ohne Kosten gibt es keinen Plan; nichts darf dabei abstuerzen.
+  const fehler = [];
+  page.on("pageerror", (error) => fehler.push(error.message));
   await page.goto("/index.html" + ARCHE_501);
   await expect(page.locator("#note")).toContainText("kenne ich die Kosten noch nicht");
   await expect(page.locator("#rows .empty")).toContainText("Gesamt-FP");
@@ -62,6 +65,8 @@ test("über der Tabelle fragt cipher nach den Gesamt-FP", async ({ page }) => {
   await page.fill("#inputTotal", "10300001");
   await page.keyboard.press("Enter");
   await expect(page.locator("#sumTotal")).toHaveAttribute("data-value", "10300001");
+
+  expect(fehler).toEqual([]);
 });
 
 test("ein eigener Eintrag geht vor, Zurücksetzen führt zur Tabelle", async ({ page }) => {
