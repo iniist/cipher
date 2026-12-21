@@ -835,6 +835,25 @@
   // -------------------------------------------------------------------- Theme
 
   /**
+   * Die Browserfarbe (meta theme-color) an das Theme angleichen. Als
+   * installierte App faerbt Android damit Status- und Navigationsleiste;
+   * stuende dort fest das Blau der Blaupause, liefe bei jedem anderen Theme
+   * ein blauer Balken ueber und unter der Seite. Genommen wird --bg des
+   * gerade gesetzten Themes, damit die Farben nur an einer Stelle stehen.
+   */
+  function syncThemeColor() {
+    var color = window.getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+    if (!color) return;
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.name = "theme-color";
+      document.head.appendChild(meta);
+    }
+    meta.setAttribute("content", color);
+  }
+
+  /**
    * Das Theme einstellen. Mit `animate` (beim Klick) wird der Wechsel
    * sichtbar ueberblendet; gemerkt wird sofort, nicht erst am Ende des
    * Uebergangs.
@@ -846,6 +865,7 @@
     persistState();
     revealTheme(function () {
       document.documentElement.dataset.theme = theme;
+      syncThemeColor();
       document.querySelectorAll(".modes button").forEach(function (button) {
         button.setAttribute("aria-pressed", String(button.dataset.mode === theme));
       });
