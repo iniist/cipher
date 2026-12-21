@@ -58,3 +58,22 @@ test("ein Tipp daneben schliesst das Menue", async ({ page }) => {
   await page.mouse.click(5, 5);
   await expect(page.locator("#settings")).toBeHidden();
 });
+
+test("die Browserfarbe folgt dem Theme, auch nach dem Neuladen", async ({ page }) => {
+  const farbe = () => page.locator('meta[name="theme-color"]').getAttribute("content");
+  expect(await farbe()).toBe("#1f4a7a");
+  await themaWaehlen(page, "night");
+  await expect.poll(farbe).toBe("#0b0d10");
+  await page.reload();
+  await expect.poll(farbe).toBe("#0b0d10");
+  await themaWaehlen(page, "light");
+  await expect.poll(farbe).toBe("#eef3f9");
+});
+
+test("auch Impressum und Datenschutz setzen die Browserfarbe des Themes", async ({ page }) => {
+  await themaWaehlen(page, "night");
+  for (const seite of ["/impressum.html", "/datenschutz.html"]) {
+    await page.goto(seite);
+    await expect.poll(() => page.locator('meta[name="theme-color"]').getAttribute("content")).toBe("#0b0d10");
+  }
+});
