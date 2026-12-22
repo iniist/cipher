@@ -935,6 +935,16 @@ html.picker-open { overflow: hidden; scrollbar-gutter: stable }
 .settings .modes button { width: 44px; height: 40px }
 .settings .modes svg { width: 20px; height: 20px }
 
+/* Verworfene Eintraege zurueckholen: eine leise Zeile unter der Stufe. */
+.undo {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin: 10px 0 0; padding: 0 10px;
+  border: 1.5px solid var(--field-border); border-radius: var(--r-sm);
+  background: var(--field); color: var(--dim); font-size: .9rem;
+}
+.undo[hidden] { display: none }
+.undo .link { min-height: 40px; color: var(--ink) }
+
 /* Nachfrage beim Umzug: zwei gleich breite Knoepfe unter dem Text. */
 .move-body p { margin: 0 0 12px }
 .move-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }

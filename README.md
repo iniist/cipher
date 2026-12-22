@@ -23,7 +23,8 @@ Eine bebilderte Vorstellung aller Funktionen steht unter
   Stand deiner FP im Bauwerk, also wie viel insgesamt von dir drin sein muss.
 - **Plätze angeboten, vergeben oder selbst gezahlt** — ein Tipp aufs Häkchen
   schaltet weiter; ein anderes Bauwerk oder eine andere Stufe beginnt wieder
-  mit allen Plätzen angeboten. Für Förderung in Runden lässt sich eintragen,
+  mit allen Plätzen angeboten, ein „Rückgängig“ holt die Einträge von eben
+  zurück. Für Förderung in Runden lässt sich eintragen,
   wie viele FP schon von dir im Bauwerk liegen.
 - **FP von anderen** — Fremdeinzahler und Sniper, ein Betrag je Person. cipher
   setzt jeden auf den Platz, den er mit seinem Betrag behält, wenn die Gilde
@@ -44,7 +45,8 @@ Eine bebilderte Vorstellung aller Funktionen steht unter
 - **Chat-Zeile** mit oder ohne FP-Beträge, Bauwerk als vollem Namen, Kürzel
   oder eigenem Kürzel; eine **Sammlung** fasst Zeilen mehrerer Bauwerke zu
   einer Nachricht zusammen.
-- **Favoriten**, die beim Leveln mitwandern, und eigener Stand für jede der
+- **Favoriten**, die beim Leveln mitwandern (ein Link aus den
+  Bauwerkstabellen verstellt sie nicht), und eigener Stand für jede der
   **24 deutschen Welten**.
 - Stufe wahlweise als aktuelle oder als geförderte Stufe lesbar.
 - Sieben Darstellungen inklusive Kontrastmodus, vollständig per Tastatur und
