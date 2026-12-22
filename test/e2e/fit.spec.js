@@ -7,7 +7,7 @@
  * zum Leveln.
  */
 const { test, expect } = require("./mit-kosten");
-const { schritte } = require("./plaetze");
+const { haekchen, schritte, vergeben } = require("./plaetze");
 
 const sichern = (page) => schritte(page);
 const kosten = (page) => page.locator("#rows td.pay .pay-btn").allTextContents();
@@ -109,4 +109,55 @@ test("ein anderer Favorit faengt ohne Anpassung an", async ({ page }) => {
   await page.locator(".fav-go").filter({ hasText: "Notre Dame 42" }).click();
   await expect(page.locator("#fitOn")).not.toBeChecked();
   await expect(page.locator("#standBadge")).toBeHidden();
+});
+
+test.describe("Plaetze vergeben mit angepasstem Faktor", () => {
+  const PREISE = ["1.457", "728", "243", "60", "13"];
+
+  test("die ausgeschriebenen Preise bleiben bis zum letzten Platz stehen", async ({ page }) => {
+    await open(page, { fit: true });
+    for (let slot = 0; slot < 5; slot++) {
+      await vergeben(page, slot);
+      await expect.poll(() => kosten(page)).toEqual(PREISE);
+    }
+    await expect.poll(() => sichern(page)).toEqual(Array(5).fill("vergeben"));
+  });
+
+  test("auch nach dem Neuladen, und der Faktor steht weiter im Chat", async ({ page }) => {
+    await open(page, { fit: true, chatFactor: true });
+    await vergeben(page, 0);
+    await page.reload();
+    await expect.poll(() => kosten(page)).toEqual(PREISE);
+    await expect(page.locator("#fitHint")).toContainText("Faktor 1,83 statt 1,90");
+    await expect(page.locator("#chatPoints")).toHaveText("Dani Die Arche P5(13) P4(60) P3(243) P2(728) ... 1.83");
+    // Festgehalten ist nicht eingestellt: der Block darueber bleibt zu.
+    await expect(page.locator("#slots")).not.toHaveAttribute("open", "");
+  });
+
+  test("was gezahlt ist, bleibt gezahlt, auch wenn der Schalter ausgeht", async ({ page }) => {
+    await open(page, { fit: true });
+    await vergeben(page, 0);
+    await page.locator("#fitOn").uncheck();
+    expect((await kosten(page))[0]).toBe("1.457");
+  });
+
+  test("neuer eigener Stand: offene Plaetze neu, vergebene unveraendert", async ({ page }) => {
+    await open(page, { fit: true });
+    await vergeben(page, 0);
+    await page.locator("#ownPaid").fill("3000");
+    await expect.poll(async () => (await kosten(page))[0]).toBe("1.457");
+    await expect(page.locator("#fitHint")).not.toContainText("1,83");
+    await expect.poll(async () => (await sichern(page)).slice(1)).not.toContain("passt nicht");
+    await vergeben(page, 1);
+    await expect.poll(async () => (await kosten(page))[0]).toBe("1.457");
+  });
+
+  test("Vergeben zurueckgenommen heisst wieder gerechnet, nicht getippt", async ({ page }) => {
+    await open(page, { fit: true });
+    await vergeben(page, 0);
+    await haekchen(page, 0).click();
+    await haekchen(page, 0).click();
+    await expect.poll(() => kosten(page)).toEqual(PREISE);
+    await expect(page.locator("#rows tr.own")).toHaveCount(0);
+  });
 });

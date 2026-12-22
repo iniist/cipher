@@ -1284,3 +1284,44 @@ test("buildPlan: reingesnipte, ueberzahlte P1/P2 senken den Eigenanteil (Arche G
   assert.deepEqual(plain.overpaid, []);
   assert.equal(plain.ownPaid, 0);
 });
+
+test("keepFit: ausgeschriebene Preise gelten weiter, wenn Plaetze vergeben werden", () => {
+  // Arche 80 kostet 5.550. Frueher sprang P1 beim Vergeben von 1.511 auf
+  // 1.535, und nach P3 fiel P5 weg.
+  const rewards = Calc.rewardsFromCost(5550, 80, false);
+  for (const levelUp of [false, true]) {
+    for (let ownPaid = 0; ownPaid <= 5000; ownPaid += 250) {
+      const options = {
+        total: 5550, rewards, p1: rewards[0], factor: 190, factors: [], payments: [],
+        enabled: Array(7).fill(true), taken: [], ownPaid, foreign: []
+      };
+      const fit = Calc.fitPlan(options, levelUp);
+      const pays = fit.plan.rows.map((row) => (row.offered ? row.contribution : null));
+      const deal = { ...fit, pays };
+      pays.forEach((pay, index) => {
+        if (pay == null) return;
+        options.taken[index] = true;
+        options.payments[index] = pay;
+        const kept = Calc.keepFit(options, deal);
+        assert.ok(kept, `eigen ${ownPaid}, P${index + 1}`);
+        pays.forEach((other, slot) => {
+          if (other != null) assert.equal(kept.plan.rows[slot].contribution, other);
+        });
+        assert.equal(kept.plan.ownShare, fit.plan.ownShare);
+        assert.deepEqual(kept.dropped, fit.dropped);
+      });
+    }
+  }
+});
+
+test("keepFit: passt ein getippter Betrag nicht mehr dazu, wird neu gesucht", () => {
+  const rewards = Calc.rewardsFromCost(5550, 80, false);
+  const options = {
+    total: 5550, rewards, p1: rewards[0], factor: 190, factors: [], payments: [],
+    enabled: Array(7).fill(true), taken: [], ownPaid: 2950, foreign: []
+  };
+  const fit = Calc.fitPlan(options, false);
+  options.taken[0] = true;
+  options.payments[0] = 2400;
+  assert.equal(Calc.keepFit(options, { ...fit, pays: fit.plan.rows.map((row) => row.contribution) }), null);
+});

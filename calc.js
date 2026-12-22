@@ -1221,6 +1221,50 @@
   }
 
   /**
+   * Eine Anpassung von fitPlan weiterfuehren, nachdem Plaetze vergeben sind.
+   *
+   * Sobald der erste Platz vergeben ist, stehen die Preise im Foerderchat.
+   * Neu gesucht kaeme ein anderer Faktor heraus: Vergebene Plaetze gaelten
+   * mit dem eingestellten Faktor als bezahlt statt mit dem gesenkten, und
+   * die offenen muessten die Luecke tragen (Arche 80, 2.950 FP eigen: P1 fuer
+   * 1.511 ausgeschrieben, nach dem Abhaken mit 1.535 gerechnet, am Ende
+   * fiel P5 weg). Darum gelten die ausgeschriebenen Betraege weiter.
+   *
+   * @param {object} options Wie bei fitPlan
+   * @param {{factor:number, pays:Array<number|null>, dropped:number[],
+   *   levelSlot:number|null, levelExtra:number, levelTooBig:boolean}} deal
+   *   Was ausgeschrieben wurde; ein getippter Betrag in options.payments geht vor
+   * @returns {object|null} Wie bei fitPlan; null, wenn die Betraege nicht
+   *   mehr passen und neu gesucht werden muss
+   */
+  function keepFit(options, deal) {
+    var typed = options.payments || [];
+    var plan = buildPlan(Object.assign({}, options, {
+      factors: [],
+      payments: options.enabled.map(function (on, index) {
+        return typed[index] > 0 ? typed[index] : deal.pays[index];
+      }),
+      enabled: options.enabled.map(function (on, index) {
+        return on && deal.dropped.indexOf(index + 1) < 0;
+      })
+    }));
+    if (plan.anyTooTight) return null;
+    plan.rows.forEach(function (row, index) {
+      if (deal.dropped.indexOf(row.slot) >= 0) row.tooTight = true;
+      if (row.foreign || typed[index] > 0) return;
+      // Die Betraege sind gerechnet, nicht getippt: der Faktor gehoert wie
+      // bei fitPlan in die Chat-Zeile. Nur wo der Rest verteilt wurde, trifft
+      // ihn kein Faktor genau.
+      row.factor = deal.factor;
+      row.fixed = deal.levelSlot != null;
+    });
+    return {
+      plan: plan, factor: deal.factor, dropped: deal.dropped.slice(),
+      levelSlot: deal.levelSlot, levelExtra: deal.levelExtra, levelTooBig: deal.levelTooBig
+    };
+  }
+
+  /**
    * Die Zeile fuer den Foerderchat bauen.
    * @param {object} plan Ergebnis von buildPlan
    * @param {string} heading Name und Bauwerk, z. B. "Dani Arche"
@@ -1412,6 +1456,7 @@
     curveReliability: curveReliability,
     buildPlan: buildPlan,
     fitPlan: fitPlan,
+    keepFit: keepFit,
     placeForeign: placeForeign,
     chatLine: chatLine,
     arcExtra: arcExtra,
