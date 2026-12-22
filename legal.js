@@ -11,6 +11,8 @@
   var STATE_KEY = "cipher:state";
   var CIPHER_KEYS = ["cipher:state", "cipher:favorites", "cipher:totals", "cipher:costs", "cipher:p1",
                      "cipher:collection", "cipher:shorts", "cipher:world", "cipher:snipe"];
+  /** Liegt nicht im localStorage, sondern nur fuer diesen Tab. */
+  var SESSION_KEYS = ["cipher:snipe:ziel"];
   /** Jede weitere Spielwelt legt ihren Teil unter diesem Anfang ab. */
   var WORLD_PREFIX = "cipher:w:";
   var LEGACY_KEYS = ["lgr-state", "lgr-t", "lgr-p1"];
@@ -101,6 +103,12 @@
         try {
           if (window.localStorage.getItem(key) !== null) removed += 1;
           window.localStorage.removeItem(key);
+        } catch (error) { /* nichts zu tun */ }
+      });
+      SESSION_KEYS.forEach(function (key) {
+        try {
+          if (window.sessionStorage.getItem(key) !== null) removed += 1;
+          window.sessionStorage.removeItem(key);
         } catch (error) { /* nichts zu tun */ }
       });
       document.getElementById("wipeResult").textContent = removed
