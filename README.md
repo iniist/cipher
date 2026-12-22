@@ -93,6 +93,7 @@ npm run serve                      # http://localhost:4173
 npm run test:unit                  # Rechenkern und Datensatz (node:test)
 npm run test:e2e                   # Browsertests (Playwright, Desktop + Mobil)
 npm test                           # beides
+npm run messlatte                  # jeden Betrag gegen test/messlatte.json prüfen
 ```
 
 `tools/serve.js` liefert dieselben Header und Weiterleitungen aus wie
