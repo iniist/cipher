@@ -160,4 +160,38 @@ test.describe("Plaetze vergeben mit angepasstem Faktor", () => {
     await expect.poll(() => kosten(page)).toEqual(PREISE);
     await expect(page.locator("#rows tr.own")).toHaveCount(0);
   });
+
+  test("ein eigener Faktor des Platzes geht dabei nicht verloren", async ({ page }) => {
+    await open(page, { fit: true, slotFactors: [null, null, 150] });
+    await vergeben(page, 2);
+    await expect.poll(async () => (await kosten(page))[2]).toBe("243");
+    await page.locator("#levelUp").click();
+    const faktoren = await page.evaluate(() => JSON.parse(localStorage.getItem("cipher:state")).slotFactors);
+    expect(faktoren[2]).toBe(150);
+  });
+
+  test("ein danach gesenkter Faktor macht den Platz nicht zum Sniper", async ({ page }) => {
+    await open(page, { fit: true, ownPaid: null, foreign: [], fitLevel: true });
+    const preis = (await kosten(page))[1];
+    await vergeben(page, 1);
+    await page.locator("#factor").fill("1,56");
+    await expect(page.locator("#fitHint")).toContainText("1,56");
+    await expect.poll(() => sichern(page)).not.toContain("passt nicht");
+    await expect(page.locator("#ownPaidHint")).not.toContainText("mehr eingezahlt als vorgesehen");
+    expect(preis).toBeTruthy();
+  });
+
+  test("ohne gesenkte Preise aendert der Schalter am Vergeben nichts", async ({ page }) => {
+    await open(page, { fit: true, ownPaid: 0 });
+    await vergeben(page, 0);
+    const deal = await page.evaluate(() => JSON.parse(localStorage.getItem("cipher:state")).fitDeal);
+    expect(deal).toBeNull();
+  });
+
+  test("ein danach selbst eingestellter Faktor geht vor", async ({ page }) => {
+    await open(page, { fit: true, slotsOpen: true });
+    await vergeben(page, 0);
+    await page.locator('#slotList input[data-slot="0"]').fill("1,50");
+    await expect.poll(async () => (await kosten(page))[0]).toBe("1.194");
+  });
 });
