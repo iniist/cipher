@@ -2667,7 +2667,7 @@
     var button = $("chatCopy");
     var named = Boolean(state.name.trim());
     button.classList.toggle("needs-name", !named);
-    if (!button.classList.contains("done")) {
+    if (button.dataset.label == null) {
       button.textContent = named ? "Zeile kopieren" : "Erst Namen eintragen";
     }
     button.disabled = named && !chatSource().textContent;
@@ -2828,7 +2828,7 @@
         "Belohnungen und Plätze rechne ich daraus exakt." +
         '<div class="in">' +
           '<div><label for="inputTotal">Gesamt-FP</label>' +
-          '<input id="inputTotal" type="number" inputmode="numeric" min="1"></div>' +
+          '<input id="inputTotal" type="text" inputmode="numeric" autocomplete="off"></div>' +
           '<button type="button" class="go" id="applyInput">Übernehmen</button>' +
         "</div></div>";
     } else {
@@ -3434,8 +3434,9 @@
 
       if (event.target.id === "applyInput") {
         var totalInput = $("inputTotal");
-        var totalValue = Math.floor(Number(totalInput.value));
-        if (!(totalValue > 0)) return totalInput.focus();
+        // Als Text gelesen: ein Zahlenfeld machte aus "136.088" 136 FP.
+        var totalValue = parseAmount(totalInput.value);
+        if (!totalValue) return totalInput.focus();
         ownCosts[key] = totalValue;
         write(KEY.costs, ownCosts);
         render();
@@ -3449,7 +3450,7 @@
         write(KEY.costs, ownCosts);
         render();
         if ($("inputTotal")) {
-          $("inputTotal").value = before || "";
+          $("inputTotal").value = before ? formatNumber(before) : "";
           $("inputTotal").focus();
         }
       }
@@ -3528,41 +3529,76 @@
   }
 
   /**
-   * Text in die Zwischenablage legen und den Knopf kurz quittieren.
-   * `source` ist der Kasten, dessen Inhalt gemeint ist — ohne
-   * Zwischenablage-API bleibt nur, ihn zu markieren.
+   * Text in die Zwischenablage legen und am Knopf sagen, was daraus wurde.
+   * `source` ist der Kasten, dessen Inhalt gemeint ist: Laesst der Browser
+   * gar kein Kopieren zu, wird er markiert, und der Knopf sagt, dass es noch
+   * nicht getan ist — "Kopiert" steht nur da, wenn es stimmt.
    */
   function copyToClipboard(button, text, source) {
     if (!text) return;
 
-    var done = function () {
-      var label = button.textContent;
-      button.textContent = "Kopiert";
-      button.classList.add("done");
-      window.setTimeout(function () {
-        button.textContent = label;
-        button.classList.remove("done");
-      }, 1400);
-    };
+    function fallback() {
+      if (copyByCommand(text)) { flashCopy(button, true); return; }
+      selectContents(source);
+      flashCopy(button, false);
+    }
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done, function () { selectFallback(source); done(); });
+      navigator.clipboard.writeText(text).then(function () { flashCopy(button, true); }, fallback);
     } else {
-      selectFallback(source);
-      done();
+      fallback();
     }
   }
 
-  /** Aeltere Browser ohne Zwischenablage-API: Text wenigstens markieren. */
-  function selectFallback(element) {
+  /**
+   * Den Knopf kurz quittieren lassen. Die eigentliche Beschriftung wird nur
+   * gemerkt, wenn gerade keine Quittung dasteht: Wer zweimal schnell tippte,
+   * merkte sich sonst "Kopiert" als Beschriftung, und so blieb der Knopf stehen.
+   */
+  function flashCopy(button, ok) {
+    if (button.dataset.label == null) button.dataset.label = button.textContent;
+    window.clearTimeout(Number(button.dataset.timer));
+    button.textContent = ok ? "Kopiert" : "Markiert – bitte selbst kopieren";
+    button.classList.toggle("done", ok);
+    button.dataset.timer = String(window.setTimeout(function () {
+      button.textContent = button.dataset.label;
+      delete button.dataset.label;
+      delete button.dataset.timer;
+      button.classList.remove("done");
+      renderChatCopy();
+    }, ok ? 1400 : 4000));
+  }
+
+  /**
+   * Aeltere Browser ohne Zwischenablage-API. Ueber ein eigenes Textfeld, denn
+   * aus der Sammlung markiert kaemen die Kreuze der Loeschknoepfe mit.
+   * @returns {boolean} ob der Browser das Kopieren meldet
+   */
+  function copyByCommand(text) {
+    var focused = document.activeElement;
+    var field = document.createElement("textarea");
+    field.className = "sr-only";
+    field.readOnly = true;
+    field.value = text;
+    document.body.appendChild(field);
+    var ok = false;
+    try {
+      field.select();
+      ok = document.execCommand("copy");
+    } catch (error) { /* dann eben nicht */ }
+    field.remove();
+    if (focused && focused.focus) focused.focus({ preventScroll: true });
+    return ok;
+  }
+
+  function selectContents(element) {
     try {
       var range = document.createRange();
       range.selectNodeContents(element);
       var selection = window.getSelection();
       selection.removeAllRanges();
       selection.addRange(range);
-      document.execCommand("copy");
-    } catch (error) { /* dann bleibt nur von Hand kopieren */ }
+    } catch (error) { /* dann bleibt nur von Hand markieren */ }
   }
 
   // -------------------------------------------------------------- Easter Eggs

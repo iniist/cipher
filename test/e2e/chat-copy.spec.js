@@ -92,3 +92,56 @@ test("die Wahl bleibt nach dem Neuladen", async ({ page }) => {
   await expect(page.locator('[data-chat-mode="plain"]')).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#chatPlain")).toBeVisible();
 });
+
+test.describe("Der Knopf sagt, was stimmt", () => {
+  /** Die Zwischenablage ersetzen: `api` und `befehl` sagen, ob sie klappt. */
+  async function zwischenablage(page, api, befehl) {
+    await page.evaluate(([api, befehl]) => {
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { writeText: () => (api ? Promise.resolve() : Promise.reject(new Error("verboten"))) }
+      });
+      document.execCommand = () => {
+        window.kopiert = document.activeElement.value;
+        return befehl;
+      };
+    }, [api, befehl]);
+  }
+
+  test.beforeEach(async ({ page }) => {
+    await nameEintragen(page, "Dani");
+  });
+
+  test("zweimal schnell getippt bleibt 'Kopiert' nicht stehen", async ({ page }) => {
+    await zwischenablage(page, true, true);
+    await knopf(page).click();
+    for (const id of ["#chatCopy", "#collCopy"]) {
+      const vorher = id === "#chatCopy" ? "Zeile kopieren" : "Alle kopieren";
+      await page.locator(id).click();
+      await page.waitForTimeout(300);
+      await page.locator(id).click();
+      await expect(page.locator(id)).toHaveText("Kopiert");
+      await expect(page.locator(id)).toHaveText(vorher);
+      // Auch kein spaeter Zeitgeber setzt es zurueck.
+      await page.waitForTimeout(1600);
+      await expect(page.locator(id)).toHaveText(vorher);
+    }
+  });
+
+  test("verweigert der Browser alles, steht nicht 'Kopiert' da, die Zeile ist markiert", async ({ page }) => {
+    await zwischenablage(page, false, false);
+    await knopf(page).click();
+    await expect(knopf(page)).toHaveText("Markiert – bitte selbst kopieren");
+    expect(await page.evaluate(() => String(getSelection()))).toBe(await page.locator("#chatPoints").textContent());
+    await expect(knopf(page)).toHaveText("Zeile kopieren", { timeout: 6000 });
+  });
+
+  test("der Ersatzweg kopiert genau den Text, ohne Loeschkreuze", async ({ page }) => {
+    await zwischenablage(page, false, true);
+    await knopf(page).click();
+    await page.locator("#collCopy").click();
+    await expect(page.locator("#collCopy")).toHaveText("Kopiert");
+    expect(await page.evaluate(() => window.kopiert)).toBe(await page.locator("#collList .coll-t").textContent());
+    await expect(page.locator("textarea")).toHaveCount(0);
+  });
+});
