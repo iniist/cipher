@@ -53,7 +53,8 @@
 }
 
 :root[data-theme="light"] {
-  /* Weisspause (hell) */
+  /* Weisspause (hell). Alle Schriftfarben halten auf Panel, Feld und
+     Hintergrund mindestens 4,5:1 (test/e2e/kontrast.spec.js). */
   --bg: #eef3f9;
   --panel: #ffffff;
   --field: #f3f7fc;
@@ -65,15 +66,15 @@
   --btn: #1f4a7a;
   --btn-ink: #ffffff;
   --on-accent: #ffffff;
-  --gold: #b98512;
-  --silver: #74818f;
-  --bronze: #b0602f;
+  --gold: #8a6100;
+  --silver: #5f6c7a;
+  --bronze: #a4562a;
   --iron: #4f5f71;
-  --own: #1f8a55;
-  --danger: #c9423a;
-  --safe: #1f8a55;
-  --ok: #1f8a55;
-  --warn: #a86a00;
+  --own: #1a7a4a;
+  --danger: #be3a33;
+  --safe: #1a7a4a;
+  --ok: #1a7a4a;
+  --warn: #8f5a00;
   --field-border: rgba(31, 74, 122, .3);
   --shadow: 0 1px 2px rgba(19, 51, 86, .06), 0 8px 20px rgba(19, 51, 86, .08);
   --shadow-sm: 0 1px 3px rgba(19, 51, 86, .15);
@@ -664,7 +665,7 @@ select, .pick {
 /* --------------------------------------------------------- Bauwerksfilter */
 
 .filter { display: flex; margin-top: 6px }
-.filter input { flex: 1 1 auto; min-width: 0; font-size: .95rem; padding: 7px 10px }
+.filter input { flex: 1 1 auto; min-width: 0; font-size: max(16px, .95rem); padding: 7px 10px }
 .filter input::-webkit-search-cancel-button { display: none }
 
 .filter button {
@@ -1102,7 +1103,8 @@ td.pre { font-weight: 600; color: var(--own) }
   font-size: .78rem; font-weight: 500; line-height: 1.2;
   color: var(--own); opacity: .8; white-space: nowrap;
 }
-:root[data-theme="contrast"] .pre .pre-sum { opacity: 1 }
+/* Auf hellem Grund reicht der Kontrast nur ohne Abschwaechung. */
+:root:is([data-theme="contrast"], [data-theme="light"], [data-theme="writer"]) .pre .pre-sum { opacity: 1 }
 .pre .none { color: var(--dim); font-weight: 500 }
 /* Die Zahl unter "Einzahlen" laesst sich antippen und oeffnet sich in der
    Zeile. Sie sieht aus wie die Zahl, die sie ist; nur die gestrichelte
@@ -1149,11 +1151,13 @@ tr.pay-edit td { border-top: 0; padding: 0 4px 10px; text-align: left }
 td.empty { padding: 14px 0; color: var(--dim); white-space: normal; text-align: left; border-top: 0 }
 table.none thead { display: none }
 
-tr.off td:not(:first-child) { opacity: .35 }
+/* "passt nicht" ist eine Auskunft und bleibt lesbar. */
+tr.off td:not(:first-child):not(.pre) { opacity: .35 }
 tr.off td.pay { text-decoration: line-through }
 /* Vergeben: bezahlt, nur nicht mehr ausgeschrieben. Leiser als ein
    angebotener Platz, aber ohne Streichung — das Geld ist ja da. */
 tr.taken td:not(:first-child):not(.pre) { opacity: .6 }
+:root:is([data-theme="light"], [data-theme="writer"]) tr.taken td:not(:first-child):not(.pre) { opacity: .78 }
 .given { color: var(--dim); font-weight: 600; font-size: .85rem }
 
 .safe {
@@ -1271,6 +1275,8 @@ tr.taken td:not(:first-child):not(.pre) { opacity: .6 }
 .note .in { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px }
 .note .in div { flex: 1 1 40% }
 .note .in .go { flex: 1 1 100% }
+/* Unter 16px zoomt Safari auf dem iPhone beim Antippen ins Feld. */
+.note .in input { font-size: max(16px, .95rem) }
 .note .in label { display: block; font-size: .8rem; margin-bottom: 2px }
 .note .go { font: inherit; font-weight: 600; cursor: pointer; background: var(--warn); color: var(--on-accent); border: 0; padding: 10px 14px }
 

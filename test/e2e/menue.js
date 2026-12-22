@@ -14,6 +14,9 @@ async function imMenue(page, aktion) {
   await aktion();
   await page.click("#settingsClose");
   await expect(page.locator("#settings")).toBeHidden();
+  // Beim Schliessen raeumt cipher seinen Eintrag im Verlauf ab. Wer im Test
+  // sofort weiternavigiert, geriete sonst mit diesem Schritt aneinander.
+  await page.waitForFunction(() => !history.state);
 }
 
 async function nameEintragen(page, name) {

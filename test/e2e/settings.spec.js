@@ -77,3 +77,55 @@ test("auch Impressum und Datenschutz setzen die Browserfarbe des Themes", async 
     await expect.poll(() => page.locator('meta[name="theme-color"]').getAttribute("content")).toBe("#0b0d10");
   }
 });
+
+test.describe("Zurueck-Geste", () => {
+  for (const [name, knopf, blatt] of [["Menue", "#settingsPick", "#settings"], ["Welten", "#worldPick", "#worlds"]]) {
+    test(`schliesst ${name} und bleibt auf der Seite`, async ({ page }) => {
+      await page.goto("/impressum.html");
+      await page.goto("/index.html");
+      await page.click(knopf);
+      await page.goBack();
+      await expect(page.locator(blatt)).toBeHidden();
+      await expect(page).toHaveURL(/index\.html/);
+      await expect(page.locator("html")).not.toHaveClass(/picker-open/);
+
+      // Anders geschlossen bleibt kein Eintrag liegen: zurueck verlaesst die Seite.
+      await page.click(knopf);
+      await page.click(blatt + "Close");
+      await expect(page.locator(blatt)).toBeHidden();
+      await page.waitForFunction(() => !history.state);
+      await page.goBack();
+      await expect(page).toHaveURL(/impressum\.html/);
+    });
+  }
+
+  test("schnell hintereinander geoeffnet bleibt das zweite Blatt offen", async ({ page }) => {
+    await page.goto("/index.html");
+    await page.evaluate(() => {
+      document.getElementById("settingsPick").click();
+      document.getElementById("settings").addEventListener("close",
+        () => document.getElementById("buildingPick").click(), { once: true });
+      document.getElementById("settingsClose").click();
+    });
+    await page.waitForTimeout(400);
+    await expect(page.locator("#picker")).toBeVisible();
+    // Ueber das Skript: Chrome ueberspringt beim echten "zurueck" Eintraege,
+    // die wie hier ohne Tipp eines Menschen entstanden sind.
+    await page.evaluate(() => history.back());
+    await expect(page.locator("#picker")).toBeHidden();
+    await expect(page).toHaveURL(/index\.html/);
+  });
+
+  test("auch nach einem Weltwechsel fuehrt zurueck von der Seite weg", async ({ page }) => {
+    await page.goto("/impressum.html");
+    await page.goto("/index.html");
+    await page.click("#worldPick");
+    await page.click('[data-world="de1"]');
+    await expect(page.locator("#worlds")).toBeHidden();
+    await page.click("#worldPick");
+    await page.click('[data-world="de2"]');
+    await expect(page.locator("#worldName")).toHaveText("Brisgard");
+    await page.goBack();
+    await expect(page).toHaveURL(/impressum\.html/);
+  });
+});
