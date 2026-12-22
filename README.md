@@ -127,7 +127,7 @@ lg.css              Darstellung der Bauwerksseiten
 foerdern.*          Fördern erklärt: Grundlagen, Faktor, Sichern, Bedienung (Farben aus lg.css)
 sitemap.xml         Erzeugt von tools/sitemap.js, lastmod aus Git
 <32 Hex>.txt        IndexNow-Schlüssel (tools/indexnow.js)
-umzug.*             Übernimmt den Speicher von der alten Adresse cipher-calc.netlify.app
+umzug.*             Bringt den Speicher von der alten Adresse cipher-calc.netlify.app mit; app.js fragt vor dem Übernehmen nach
 impressum.html, datenschutz.html, legal.js, 404.html
 netlify.toml        Header (CSP, HSTS), Caching, Weiterleitungen
 tools/              Server, Import, Bild- und Messskripte (nicht ausgeliefert)
