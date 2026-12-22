@@ -46,7 +46,10 @@ kann und wie es rechnet, steht in der README.
 
 - `npm run test:unit`, dann `npm run test:e2e` (Desktop und Mobil).
 - Zu jedem Fehler ein Test, der ohne die Korrektur fehlschlägt.
-- Bei Änderungen an Beträgen alte und neue Fassung mit denselben Eingaben
-  vergleichen. Grüne Tests allein reichen nicht.
+- `test/messlatte.test.js` prüft jeden Betrag aller Bauwerke und Stufen gegen
+  den festgehaltenen Stand. Nur bei gewollter Änderung neu festhalten
+  (`node tools/messlatte.js --schreiben`) und im Pull Request begründen.
+- Die Messlatte sieht nur `calc.js`. Ändert sich die Oberfläche, alte und neue
+  Fassung im Browser mit denselben Eingaben vergleichen.
 - Jede Änderung über einen eigenen Pull Request auf `main`, der Problem,
   Lösung und Tests nennt. `main` geht sofort live.
