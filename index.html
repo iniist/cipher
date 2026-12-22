@@ -148,16 +148,13 @@
       <h1 class="sub">FoE-Förderrechner &amp; Archerechner</h1>
     </div>
     <div class="head-bar">
-      <!-- Welche Spielwelt gerade offen ist. Jede Welt hat ihre eigenen
-           Bauwerke, Faktoren, Favoriten und ihre eigene Sammlung; die Liste
-           öffnet sich als Blatt wie die Bauwerksauswahl. -->
+      <!-- Welche Spielwelt offen ist. Bleibt sichtbar, damit niemand mit dem
+           Stand der falschen fördert. -->
       <button type="button" class="world-pick" id="worldPick" aria-haspopup="dialog" aria-expanded="false" aria-controls="worlds">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
         <span class="sr-only">Spielwelt: </span><span class="world-name" id="worldName">Server</span>
       </button>
-      <!-- Alles, was man einmal einstellt und dann in Ruhe lässt: Name,
-           Darstellung, Kürzel. Die Welt bleibt draußen und sichtbar — wer
-           sie nicht sieht, fördert irgendwann mit dem Stand der falschen. -->
+      <!-- Alles, was man einmal einstellt: Name, Darstellung, Kürzel. -->
       <button type="button" class="settings-pick" id="settingsPick" aria-haspopup="dialog" aria-expanded="false" aria-controls="settings" aria-label="Einstellungen">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
@@ -182,10 +179,7 @@
       <button type="button" class="name-go">Namen eintragen</button>
     </div>
 
-    <!-- Gemerktes zuerst: wer wiederkommt, will meistens genau dorthin
-         zurück. Solange nichts gemerkt ist, fällt der Streifen ganz weg —
-         ein leerer Platzhalter an der prominentesten Stelle wäre schlechter
-         als gar keiner. -->
+    <!-- Gemerktes zuerst; ohne Favoriten fällt der Streifen weg. -->
     <div class="favs" id="favs" hidden>
       <span class="l" id="favsLabel">Gemerkt</span>
       <ul class="fav-list" id="favList" aria-labelledby="favsLabel"></ul>
@@ -195,11 +189,8 @@
       <label class="l" for="buildingPick">Legendäres Bauwerk</label>
     </div>
 
-    <!-- Die native Liste des Browsers ist auf dem Telefon bei 49 Einträgen
-         mühsam: auf Android ein langes Blatt ohne Suche, auf dem iPhone ein
-         Drehrad. Der Knopf öffnet stattdessen die eigene Auswahl unten
-         (#picker). Das <select> bleibt als Träger des Werts im Dokument, ist
-         aber für Auge und Screenreader ausgeblendet. -->
+    <!-- Der Knopf öffnet die eigene Auswahl (#picker). Das <select> trägt nur
+         den Wert und ist für Auge und Screenreader ausgeblendet. -->
     <button type="button" class="pick" id="buildingPick" aria-haspopup="dialog" aria-expanded="false" aria-controls="picker">
       <span class="pick-name" id="buildingPickName"></span>
       <span class="pick-era" id="buildingPickEra"></span>
@@ -233,18 +224,15 @@
         </div>
       </div>
       <div>
-        <!-- Was im Feld steht, gilt nur für das gewählte Bauwerk; der
-             Platzhalter zeigt den Namen aus dem Datensatz, leer lassen
-             heißt also „den nehmen“. Der Spielername stand früher darüber;
-             er gilt für alles und steht darum im Menü. -->
+        <!-- Gilt nur für das gewählte Bauwerk. Leer heißt: Name aus dem
+             Datensatz, der steht als Platzhalter da. -->
         <label class="l" for="buildingShort">Eigenes Kürzel<span class="sr-only"> für das gewählte Bauwerk</span></label>
         <input id="buildingShort" autocomplete="off" maxlength="24" spellcheck="false">
       </div>
     </div>
 
-    <!-- Haekchen, Betraege und Stand gelten fuer eine Stufe. Wer sich
-         vertippt, holt sie hier zurueck. Die Huelle steht immer da, damit
-         Screenreader den Satz ansagen, sobald er erscheint. -->
+    <!-- Holt Einträge zurück, die beim Wechsel der Stufe wegfallen. Die Hülle
+         steht immer da, damit Screenreader den Satz ansagen. -->
     <div role="status">
       <p class="undo" id="undoDrop" hidden><span id="undoText"></span> <button type="button" class="link" id="undoButton">Rückgängig</button><button type="button" class="undo-close" id="undoClose" aria-label="Hinweis schließen">×</button></p>
     </div>
@@ -269,11 +257,9 @@
       <p class="sr-only" id="factorHint">Zwischen 1,00 und 2,00. Pfeil hoch und runter ändern den Wert.</p>
       <div class="chips" id="factorChips"></div>
 
-      <!-- Der Arche-Bonus gehört dem Förderer, nicht dem Bauwerk: wer P3
-           übernimmt, kann eine andere Arche haben als wer P1 nimmt. Und wer
-           einen Platz wegschnappt, zahlt eine Summe, die kein Faktor trifft
-           — darum dieselbe Zahl wahlweise als Faktor oder als Betrag. Bis
-           das jemand braucht, bleibt der Block zu und kostet keine Höhe. -->
+      <!-- Der Arche-Bonus gehört dem Förderer, darum kann jeder Platz einen
+           eigenen Faktor haben — oder einen Betrag, wenn die Einzahlung schon
+           feststeht. -->
       <details class="slots" id="slots">
         <summary>
           <span class="slots-title">Faktor oder FP je Platz</span>
@@ -310,13 +296,8 @@
       <tbody id="rows"></tbody>
     </table>
 
-    <!-- Was jetzt schon im Bauwerk liegt. Leer rechnet cipher wie immer:
-         vor jedem vergebenen Platz der Reihe nach abgesichert. Mit Stand
-         rechnet es vom Bauwerk aus, wie es jetzt ist — etwa wenn P1 und P2
-         eingezahlt haben, bevor du selbst etwas gesichert hast, oder wenn
-         Fremdeinzahler und Sniper schon drin sind. Zugeklappt kostet der
-         Block eine Zeile; von selbst geht er nur auf, wenn schon ein Stand
-         eingetragen ist. -->
+    <!-- Was jetzt schon im Bauwerk liegt. Leer: der Reihe nach gesichert. Mit
+         Stand rechnet cipher vom Bauwerk aus, wie es jetzt ist. -->
     <details class="slots stand" id="stand">
       <summary>
         <span class="slots-title">Schon im Bauwerk</span>
@@ -332,10 +313,9 @@
         <ul class="foreign-list" id="foreignList" aria-labelledby="foreignLabel" aria-describedby="foreignHint"></ul>
         <p class="own-in-hint" id="foreignHint">Fremdeinzahler und Sniper, ein Betrag je Person. cipher setzt jeden auf den Platz, den er mit seinem Betrag behält, wenn die Gilde wie geplant einzahlt.</p>
       </div>
-      <!-- Ueberzahlt: Wer mehr drin hat, als der Plan vorsieht, bekommt mit
-           dem gewohnten Faktor nicht mehr alle Plaetze unter. Der Schalter
-           senkt den Faktor fuer alle offenen Plaetze gleich, bis sie passen;
-           der zweite laesst den letzten Platz die Stufe abschliessen. -->
+      <!-- Überzahlt: Der erste Schalter senkt den Faktor aller offenen
+           Plätze, bis sie passen; der zweite lässt den letzten Platz die Stufe
+           abschließen. -->
       <div class="fit-in" id="fitIn">
         <label class="abbr-toggle fit-toggle"><input type="checkbox" id="fitOn" aria-describedby="fitHint"> Überzahlt? Faktor anpassen</label>
         <label class="abbr-toggle fit-toggle fit-sub" id="fitLevelRow" hidden><input type="checkbox" id="fitLevel" aria-describedby="fitHint"> <span id="fitLevelLabel">P5 levelt mit</span></label>
@@ -368,9 +348,7 @@
         <label class="abbr-toggle" title="Den Faktor hinten anhängen, etwa „… 1.9“"><input type="checkbox" id="chatFactor"> Faktor<span class="sr-only"> an die Zeile anhängen</span></label>
       </div>
     </div>
-    <!-- Eine Zeile, eine Wahl: ob die Beträge mitgehen, stellt der Schalter
-         ein, und er merkt es sich je Welt — jede Gilde hält es anders. Früher
-         standen beide Fassungen mit je einem großen Knopf untereinander. -->
+    <!-- Ob die Beträge mitgehen; wird je Welt gemerkt. -->
     <div class="seg chat-mode" id="chatMode" role="group" aria-label="Was die Zeile enthält">
       <button type="button" data-chat-mode="plain" aria-pressed="true">Nur Plätze</button>
       <button type="button" data-chat-mode="points" aria-pressed="false">Mit FP</button>
@@ -378,17 +356,12 @@
     <div class="copy">
       <div class="t" id="chatPlain"></div>
       <div class="t" id="chatPoints" hidden></div>
-      <!-- Ohne Namen weiß die Gilde nicht, von wem die Förderung ist. Bis
-           einer eingetragen ist, kopiert der Knopf nicht, sondern führt
-           ins Namensfeld im Menü — ein eigener Hinweis kostete eine Zeile. -->
+      <!-- Ohne Namen führt der Knopf ins Namensfeld im Menü. -->
       <button type="button" id="chatCopy">Zeile kopieren</button>
     </div>
 
-    <!-- Wer mehrere Bauwerke gleichzeitig in die Fördergruppe stellt, hat
-         bisher jede kopierte Zeile in einer Notiz zwischengeparkt. Der
-         Kasten hier ist diese Notiz: jede Zeile, die du kopierst, landet
-         zusätzlich in der Sammlung, und am Ende geht alles zusammen in den
-         Chat. Solange nichts gesammelt ist, fällt er ganz weg. -->
+    <!-- Jede kopierte Zeile landet zusätzlich hier; am Ende geht alles
+         zusammen in den Chat. -->
     <div class="coll" id="collection" hidden>
       <div class="coll-head">
         <span class="l" id="collLabel">Sammlung</span>
@@ -404,20 +377,14 @@
   </section>
 
   <div class="foot">
-    <!-- Zwei Zeilen, nicht drei: quer auf einem iPhone SE kostet jede weitere
-     Zeile hier ein Zwanzigstel Bildschirm, und der Test daneben haelt die
-     Seite unter 4,5 Bildschirmen. Wann genau eingezahlt wird, erklaert der
-     Kasten ueber der Tabelle ohnehin genauer. -->
+    <!-- Höchstens zwei Zeilen: landscape.spec.js hält die Seite quer auf dem
+         iPhone SE unter 4,5 Bildschirmen. -->
   <p>„<a href="/foerdern#sichern">Sichern</a>“ ist, was du vorab einzahlen musst, damit der Platz nicht überboten werden kann; Σ darunter, wie viele eigene FP bis dahin drin sein müssen. Grün = deine FP. Häkchen weg = Eigen, Strich = vergeben.</p>
     <p>Kosten: <a href="https://de.wiki.forgeofempires.com/" target="_blank" rel="noopener noreferrer">Forge of Empires Wiki</a> (© InnoGames GmbH), Stand <span id="costDate">5.11.2026</span>. Bauwerke: <a href="https://forgeofempires.fandom.com/de/wiki/" target="_blank" rel="noopener noreferrer">Fandom-Wiki</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.de" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>), Stand <span id="dataDate">28.9.2026</span>.</p>
   </div>
 
-  <!-- Spendenkasten: ein Kasten wie die anderen, zwischen Rechner und
-       Lesestoff. Hier ist das Ergebnis schon da, und wer weiterliest, sieht
-       ihn. Nur ein Link, kein eingebettetes Widget — es bleibt bei „keine
-       Dienste von Dritten“. Die Spende schaltet nichts frei.
-       Die Huelle haelt den Kasten aus "main > .panel" heraus: die Regeln
-       dort zaehlen die drei Rechnerteile per nth-of-type. -->
+  <!-- Spendenkasten, nur ein Link. Die Hülle hält ihn aus "main > .panel"
+       heraus: Die Regeln dort zählen die drei Rechnerteile per nth-of-type. -->
   <div class="support-wrap">
     <section class="panel support" aria-labelledby="supportTitle">
       <h2 id="supportTitle">cipher unterstützen</h2>
@@ -428,12 +395,9 @@
     </section>
   </div>
 
-  <!-- Erklärung und Fragen zum Nachlesen. Für die Bedienung braucht es sie
-       nicht, darum stehen sie unter dem Rechner und die Antworten bleiben
-       zugeklappt. Der Text ist zugleich das, was Suchmaschinen von der Seite
-       lesen: nur behaupten, was cipher wirklich tut. Die Fragen und Antworten
-       stehen wortgleich im JSON-LD im <head> — test/e2e/seo-rechner.spec.js
-       vergleicht beides. -->
+  <!-- Lesestoff, zugleich der Text für Suchmaschinen: nur behaupten, was
+       cipher wirklich tut. Die Fragen stehen wortgleich im JSON-LD im <head>
+       (seo-rechner.spec.js vergleicht beides). -->
   <section class="info" aria-labelledby="howTitle">
     <p class="info-sep">Wissenswertes zum Fördern</p>
     <div class="panel">
@@ -476,11 +440,8 @@
 
 </main>
 
-<!-- Die Bauwerksauswahl. Ein echtes <dialog> mit showModal(): der Browser
-     fängt darin den Fokus, legt den Rest der Seite still (auch für
-     Screenreader), schließt auf Esc und — bei Chrome auf Android — auf die
-     Zurück-Geste. Auf dem Telefon kommt es als Blatt von unten, auf breiten
-     Bildschirmen als Fenster in der Mitte. -->
+<!-- Die Bauwerksauswahl: auf dem Telefon ein Blatt von unten, breit ein
+     Fenster. showModal() fängt den Fokus und legt die Seite still. -->
 <dialog class="picker" id="picker" aria-labelledby="pickerTitle">
   <div class="picker-sheet" id="pickerSheet">
     <div class="picker-head" id="pickerHead">
@@ -535,9 +496,7 @@
         <p class="setting-hint" id="playerNameHint">Steht vorn in jeder Chat-Zeile, in allen Welten gleich.</p>
       </div>
       <div class="setting">
-        <!-- Dieselben zwei Werte wie das Faktor-Feld im Rechner, nur beide
-             auf einmal: so laesst sich der Gold-Faktor der Gilde eintragen,
-             ohne erst eine Gold-Stufe aufzumachen. Gilt je Welt. -->
+        <!-- Dieselben Werte wie das Faktor-Feld im Rechner, je Welt. -->
         <span class="l" id="guildFactorsLabel">Faktoren der Gilde</span>
         <div class="guild-factors" role="group" aria-labelledby="guildFactorsLabel" aria-describedby="guildFactorsHint">
           <label for="guildFactorCopper">Kupfer<span class="sr-only"> (Arche-Bonus)</span>
@@ -560,9 +519,7 @@
         </div>
       </div>
       <div class="setting">
-        <!-- Gilt überall, wo cipher ein Bauwerk kurz nennt: Chat-Zeilen,
-             Sammlung, Merken-Knopf, Favoriten. Das Auswahlfeld selbst bleibt
-             beim vollen Namen — dort wird gesucht, nicht getippt. -->
+        <!-- Gilt überall, wo cipher ein Bauwerk kurz nennt. -->
         <label class="setting-check"><input type="checkbox" id="useAbbr" aria-describedby="useAbbrHint"> Bauwerke mit Kürzel nennen</label>
         <p class="setting-hint" id="useAbbrHint">„AO“ statt „Arktische Orangerie“ – im Chat, im Merken-Knopf, bei Favoriten und in der Sammlung.</p>
       </div>

@@ -1,0 +1,52 @@
+# cipher — Hinweise für die Arbeit am Code
+
+Förderrechner für Forge of Empires, täglich in Benutzung. Ein falscher Betrag
+kostet Spieler echte FP: Richtig rechnen geht vor allem anderen. Was cipher
+kann und wie es rechnet, steht in der README.
+
+## Kommentare und README
+
+- Kommentare sagen **warum**, nicht was der Code tut, und in höchstens drei
+  Sätzen. Was der Name schon sagt, braucht keinen.
+- **Keine Geschichte** im Code („früher“, „bisher“, „jetzt neu“). Wie es dazu
+  kam, gehört in den Pull Request.
+- Behalten: Spielregeln mit Quelle, abgelesene Werte, Browser-Eigenheiten,
+  Fallen. Wer sie kürzt, darf das Warum nicht verlieren.
+- Die README beschreibt den Stand. Sätze ersetzen, nicht anhängen.
+
+## Vor jeder Änderung
+
+- Zuerst prüfen, ob etwas **wegfallen** kann: ungenutzte Funktionen, Regeln
+  und Texte gleich mit entfernen.
+- Kein Umbau nebenbei. Aufräumen und Verhalten ändern sind getrennte Pull
+  Requests.
+- Keine neuen Abhängigkeiten, kein Build-Schritt, keine Anfragen an Dritte.
+
+## Aufbau
+
+- `calc.js` rechnet, ohne DOM und Speicher. `app.js` ist die Oberfläche.
+- `kosten.js`, `data.js` und die Bauwerksseiten (`arche.html` …) sind erzeugt,
+  nie von Hand ändern.
+- In `calc.js` ist die alte Schätzung (`totalCost`, `p1Reward`, `fitCurve`,
+  `p1Slack` …) nur noch für Tests und Import da. Die App rechnet mit
+  `rewardsFromCost`.
+- Kommentare in JS und CSS ohne Umlaute (ae, oe, ue), sichtbare Texte mit.
+
+## Fallen
+
+- Das Inline-Skript in den HTML-Dateien ist per Hash in der CSP
+  (`netlify.toml`) freigegeben. Ändert es sich, muss der Hash mit.
+- Die FAQ in `index.html` steht zweimal, sichtbar und im JSON-LD.
+- Was im Speicher liegt, kann alt oder kaputt sein: immer über `read()` und
+  die `normalise…`-Funktionen lesen. Neue Felder in `WORLD_FIELDS` und der
+  Datenschutzerklärung nachtragen, neue Schlüssel auch in `legal.js`.
+- Eingabefelder brauchen mindestens 16 px Schrift, sonst zoomt das iPhone.
+
+## Prüfen
+
+- `npm run test:unit`, dann `npm run test:e2e` (Desktop und Mobil).
+- Zu jedem Fehler ein Test, der ohne die Korrektur fehlschlägt.
+- Bei Änderungen an Beträgen alte und neue Fassung mit denselben Eingaben
+  vergleichen. Grüne Tests allein reichen nicht.
+- Jede Änderung über einen eigenen Pull Request auf `main`, der Problem,
+  Lösung und Tests nennt. `main` geht sofort live.

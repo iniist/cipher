@@ -18,42 +18,25 @@ Eine bebilderte Vorstellung aller Funktionen steht unter
 
 ## Funktionen
 
-- **Förderplan** für P1–P5, auf Gold-Stufen P1–P7: Belohnung, Kosten für den Förderer und was du
-  vorher sichern musst — als Schritt je Platz und darunter (Σ) als laufender
-  Stand deiner FP im Bauwerk, also wie viel insgesamt von dir drin sein muss.
-- **Plätze angeboten, vergeben oder selbst gezahlt** — ein Tipp aufs Häkchen
-  schaltet weiter; ein anderes Bauwerk oder eine andere Stufe beginnt wieder
-  mit allen Plätzen angeboten, ein „Rückgängig“ holt die Einträge von eben
-  zurück, bis man es wegtippt oder die nächste Zeile kopiert. Für Förderung in Runden lässt sich eintragen,
-  wie viele FP schon von dir im Bauwerk liegen.
-- **FP von anderen** — Fremdeinzahler und Sniper, ein Betrag je Person. cipher
-  setzt jeden auf den Platz, den er mit seinem Betrag behält, wenn die Gilde
-  wie geplant einzahlt, und schreibt diese Plätze nicht mehr aus.
-- **Überzahlt? Faktor anpassen** — wer mehr drin hat als nötig, bekommt den
-  höchsten gemeinsamen Faktor (bis zum eingestellten), bei dem alle offenen
-  Plätze noch sicher passen. Es bleibt mindestens 1 FP zum Leveln, oder auf
-  Wunsch schließt P5 die Stufe ab; den Rest teilen sich dann alle Plätze nach
-  ihrer Belohnung, keiner über den eingestellten Faktor. Passt selbst 1,00 nicht,
-  fallen P5, dann P4 usw. weg. Sobald ein Platz vergeben ist, gelten die
-  ausgeschriebenen Preise weiter; neu gesucht wird erst, wenn sich am Stand
-  etwas ändert.
-- **Arche-Faktor 1,00–2,00**, getrennt für Kupfer- und Gold-Stufen, auf Wunsch je Platz eigens als Faktor oder als
-  tatsächlich gezahlter Betrag, auch direkt in der Tabelle.
-- **Faktoren der Gilde** im Menü: Kupfer und Gold nebeneinander, je Welt,
-  einstellbar egal welche Stufe gerade offen ist — dieselben Werte wie das
-  Faktor-Feld im Rechner.
-- **Chat-Zeile** mit oder ohne FP-Beträge, Bauwerk als vollem Namen, Kürzel
-  oder eigenem Kürzel; eine **Sammlung** fasst Zeilen mehrerer Bauwerke zu
-  einer Nachricht zusammen.
-- **Favoriten**, die beim Leveln mitwandern (ein Link aus den
-  Bauwerkstabellen verstellt sie nicht), und eigener Stand für jede der
-  **24 deutschen Welten**.
-- Stufe wahlweise als aktuelle oder als geförderte Stufe lesbar.
-- Sieben Darstellungen inklusive Kontrastmodus, Schrift überall mit mindestens
-  4,5:1 Kontrast (`test/e2e/kontrast.spec.js`), vollständig per Tastatur und
-  Screenreader bedienbar, eigenes Layout für Telefone im Querformat.
-- Als App installierbar (Web-App-Manifest; bewusst ohne Service Worker, damit
-  niemand auf einem alten Datensatz hängen bleibt).
+- **Förderplan** für P1–P5, auf Gold-Stufen P1–P7: Belohnung, Kosten für den
+  Förderer, was du vorher sichern musst und wie viel dann von dir drin ist.
+- **Plätze** anbieten, als vergeben abhaken oder selbst zahlen. Jede Stufe
+  beginnt leer; „Rückgängig“ holt die Einträge von eben zurück.
+- **Schon im Bauwerk**: eigene FP und FP von anderen eintragen. cipher setzt
+  jede Fremdeinzahlung auf den Platz, den sie behält.
+- **Überzahlt? Faktor anpassen**: der höchste gemeinsame Faktor, bei dem alle
+  offenen Plätze noch sicher passen. Ausgeschriebene Preise gelten weiter,
+  sobald ein Platz vergeben ist.
+- **Faktor 1,00–2,00**, getrennt für Kupfer und Gold, auf Wunsch je Platz als
+  Faktor oder Betrag.
+- **Chat-Zeile** mit oder ohne FP, mit vollem Namen oder Kürzel; eine
+  **Sammlung** macht aus mehreren Zeilen eine Nachricht.
+- **Favoriten**, deren Stufe beim Leveln mitwandert, und ein eigener Stand für
+  jede der **24 deutschen Welten**.
+- Sieben Darstellungen samt Kontrastmodus, bedienbar per Tastatur und
+  Screenreader, eigenes Layout für Telefone im Querformat.
+- Als App installierbar — ohne Service Worker, damit niemand auf einem alten
+  Datensatz hängen bleibt.
 
 ## Wie es rechnet
 

@@ -320,12 +320,9 @@ h1, .brand {
   white-space: nowrap;
 }
 
-/* Der Kopf des Rechners: eine Zeile fuer Welt, Wortmarke und Menue, der
-   Untertitel zentriert darunter. Die Wortmarke steht in der Mitte des
-   Bildschirms, solange beide Knoepfe daneben passen; ein langer Weltname
-   schiebt sie nur zur Seite, statt gekuerzt zu werden (beide Seitenspalten
-   wachsen mindestens auf ihren Inhalt). Die beiden Huellen treten zurueck,
-   ihre Kinder ordnet das Raster. */
+/* Der Kopf des Rechners: Welt, Wortmarke und Menue in einer Zeile, der
+   Untertitel darunter. Ein langer Weltname schiebt die Wortmarke zur Seite,
+   statt gekuerzt zu werden. */
 .app-head {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -463,10 +460,8 @@ select, .pick {
 .chat-head .abbr-toggle { margin: 0 0 10px }
 .chat-toggles { display: flex; gap: 14px }
 
-/* Dieselbe Zahl heisst fuer die einen "steht auf 80", fuer die anderen
-   "wird auf 81 gezogen". Umschalter und erklaerende Zeile stehen zusammen
-   unter dem Feld: neben der Beschriftung waere fuer beides kein Platz, und
-   die Spalte mit dem Namen daneben liefe dann versetzt. */
+/* Umschalter und erklaerende Zeile stehen zusammen unter dem Feld; neben der
+   Beschriftung ist fuer beides kein Platz. */
 .lvl-foot {
   display: flex; flex-wrap: wrap;
   align-items: center; gap: 4px 8px; margin-top: 6px;
@@ -489,11 +484,8 @@ select, .pick {
 /* Nennt jeweils die Zahl, die nicht im Feld steht. */
 .lvl-hint { color: var(--dim); font-size: .82rem; margin: 0 }
 
-/* Frueher war jeder Knopf eine volle Flaeche in --btn. Auf einem Bildschirm
-   mit Stufe, Faktor und fuenf Plaetzen sind das vierzehn helle Bloecke, die
-   lauter sind als die Zahlen, um die es geht. Jetzt ist der Stepper ein Feld
-   mit zwei ruhigen Zeichen an den Enden, getrennt durch dieselbe Linie wie
-   der Rahmen. Die Flaeche zum Tippen bleibt gleich gross. */
+/* Der Stepper ist ein Feld mit zwei ruhigen Zeichen, keine gefuellten
+   Knoepfe: Die waeren lauter als die Zahlen, um die es geht. */
 .step {
   display: flex;
   background: var(--field);
@@ -519,21 +511,16 @@ select, .pick {
 :root[data-theme="contrast"] .step button:first-child { border-right-width: 2px }
 :root[data-theme="contrast"] .step button:last-child { border-left-width: 2px }
 .step button:hover:not(:disabled):not([aria-disabled="true"]) { color: var(--ink) }
-/* An der Grenze war bisher nichts zu sehen, der Knopf reagierte nur nicht.
-   Gedaempft wird die Schriftfarbe, nicht der Knopf: opacity haette seine
-   Trennlinie mit abblassen lassen. */
+/* An der Grenze verblasst nur das Zeichen; opacity naehme die Trennlinie mit. */
 .step button:disabled, .step button[aria-disabled="true"] { color: var(--field-border); cursor: default }
 /* Im Kontrastmodus ist --field-border schwarz, ein blasses Zeichen gibt es
    dort also nicht. Statt den Kontrast zu senken verschwindet das Zeichen. */
 :root[data-theme="contrast"] .step button:disabled,
 :root[data-theme="contrast"] .step button[aria-disabled="true"] { color: transparent }
 
-/* Der Faktor lief frueher ueber einen Schieberegler. Auf dem Telefon sprang
-   sein Wert schon beim Aufsetzen des Fingers dorthin, wo man ihn hinsetzte —
-   beim Scrollen also staendig unbemerkt. Keine touch-action-Einstellung
-   hilft dagegen, der Wert wird vor der Gestenerkennung gesetzt. Ein Stepper
-   hat keine Schiene, die man versehentlich trifft: Knoepfe loesen erst beim
-   Loslassen aus, und eine Wischgeste bricht den Klick ab. */
+/* Ein Stepper statt eines Schiebereglers: Auf dem Telefon springt ein Regler
+   schon beim Aufsetzen des Fingers, also bei jedem Scrollen. Keine
+   touch-action hilft dagegen. */
 .fac input { color: var(--gold) }
 
 /* Was der Regler konnte und der Stepper nicht: die Lage im Bereich zeigen.
@@ -568,10 +555,7 @@ select, .pick {
 
 /* ------------------------------------------------------- Faktor je Platz */
 
-/* Der Arche-Bonus gehoert dem Foerderer, nicht dem Bauwerk — wer P3 nimmt,
-   kann eine andere Arche haben als wer P1 nimmt. Die meisten brauchen das
-   nie, darum liegt der Block hinter einem Aufklapper und kostet zu keine
-   Hoehe. */
+/* Die meisten brauchen den Block nie, darum liegt er hinter einem Aufklapper. */
 .slots { margin-top: 10px; border-top: 1.5px solid var(--field-border); padding-top: 8px }
 :root[data-theme="contrast"] .slots { border-top-width: 2px }
 
@@ -641,9 +625,8 @@ select, .pick {
 .slot-state { color: var(--dim); font-size: .8rem; flex: 0 0 auto }
 .slot-list li.own .slot-state { color: var(--gold); font-weight: 600 }
 :root[data-theme="contrast"] .slot-list li.own .slot-state { color: #000; text-decoration: underline }
-/* "angepasst" ist fast doppelt so breit wie frueher "eigen". Bei 320 Pixeln
-   ginge das ganz vom Feld ab, und von "1,85" bliebe "1" stehen. Die Knoepfe,
-   die Abstaende und das Wort geben darum dort je etwas her. */
+/* Bei 320 Pixeln naehme "angepasst" dem Feld den Platz, von "1,85" bliebe "1".
+   Knoepfe, Abstaende und Wort geben darum je etwas her. */
 @media (max-width: 374px) {
   .slot-row { gap: 6px }
   .step.mini button { flex-basis: 28px }
@@ -682,11 +665,8 @@ select, .pick {
 .filter-count { margin: 4px 0 0; font-size: .82rem; color: var(--dim); min-height: 1.2em }
 .filter-count:empty { display: none }
 
-/* Die Treffer stehen als eigene Liste unter dem Feld, statt das Auswahlfeld
-   umzubauen. So zeigt das Auswahlfeld immer alle Bauwerke und immer das
-   wirklich gewaehlte — und die Trefferzahl stimmt mit dem ueberein, was
-   man sieht. Auf dem Telefon spart es ausserdem den Weg durch die native
-   Liste mit 49 Eintraegen. */
+/* Die Treffer stehen als eigene Liste unter dem Feld. Das Auswahlfeld zeigt
+   immer das wirklich gewaehlte Bauwerk. */
 .filter-results {
   list-style: none;
   display: flex; flex-direction: column; gap: 4px;
@@ -986,10 +966,7 @@ html.picker-open { overflow: hidden; scrollbar-gutter: stable }
 
 /* ------------------------------------------------------------ Favoriten */
 
-/* Der Streifen stand frueher ganz unten im Panel, hinter Suche, Stufe, Name
-   und Faktor — auf dem Telefon also ausserhalb des ersten Bildschirms. Wer
-   wiederkommt, will aber meistens genau dorthin zurueck, darum steht er
-   jetzt vor allem anderen. Leer wird er ausgeblendet (siehe app.js). */
+/* Favoriten stehen vor allem anderen: Wer wiederkommt, will meistens dorthin. */
 .favs { margin: 0 0 12px }
 .favs[hidden] { display: none }
 .favs .l { margin: 0 0 6px }
@@ -1022,10 +999,7 @@ html.picker-open { overflow: hidden; scrollbar-gutter: stable }
   max-height: calc(3 * var(--fav-row) + 2 * 6px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  /* Startwert bis app.js nachgemessen hat (measureFavoriteRow).
-     Gemessene Hoehe eines Chips. Eine glatte Zahl zu raten reichte nicht:
-     mit 2rem wurde die dritte Reihe im Kontrastmodus angeschnitten, weil
-     die Rahmen dort dicker sind. */
+  /* Startwert, bis app.js nachgemessen hat (measureFavoriteRow). */
   --fav-row: 30.6px;
 }
 :root[data-theme="contrast"] .fav-list { --fav-row: 32.6px }
@@ -1044,10 +1018,9 @@ html.picker-open { overflow: hidden; scrollbar-gutter: stable }
   border: 0; cursor: pointer;
 }
 .fav-go { font-weight: 600; font-size: .92rem; padding: 4px 8px; max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-/* Mit Kuerzeln schrumpft ein Chip auf "KI 12" und die Reihe springt beim
-   Umschalten. Der Name behaelt darum mindestens fuenf Zeichen Platz;
-   lange Namen kuerzt er selbst, weil eine Ellipse am Knopf nicht in ein
-   inline-block hineinreicht. */
+/* Mindestbreite, damit die Reihe beim Umschalten auf Kuerzel nicht springt.
+   Gekuerzt wird hier, eine Ellipse am Knopf reicht nicht in ein inline-block
+   hinein. */
 .fav-n {
   display: inline-block; vertical-align: bottom;
   min-width: 5ch; max-width: 17ch; text-align: center;
@@ -1113,11 +1086,9 @@ td.pre { font-weight: 600; color: var(--own) }
 /* Auf hellem Grund reicht der Kontrast nur ohne Abschwaechung. */
 :root:is([data-theme="contrast"], [data-theme="light"], [data-theme="writer"]) .pre .pre-sum { opacity: 1 }
 .pre .none { color: var(--dim); font-weight: 500 }
-/* Die Zahl unter "Einzahlen" laesst sich antippen und oeffnet sich in der
-   Zeile. Sie sieht aus wie die Zahl, die sie ist; nur die gestrichelte
-   Linie verraet, dass sie mehr kann. Traegt der Platz einen eigenen Wert,
-   wird die Linie durchgezogen und gold — so sieht man auch im Plan, welcher
-   Platz nicht mehr dem Faktor oben folgt, und das ohne Farbe allein. */
+/* Die Zahl unter "Kosten" oeffnet sich beim Antippen, das zeigt die
+   gestrichelte Linie. Bei einem eigenen Wert ist sie durchgezogen und gold —
+   erkennbar auch ohne Farbe. */
 .pay-btn {
   font: inherit; color: inherit; background: none; cursor: pointer;
   border: 0; border-bottom: 1.5px dashed var(--dim);
@@ -1514,20 +1485,9 @@ tr.taken td:not(:first-child):not(.pre) { opacity: .6 }
 
 /* ------------------------------------------------------ Breiter Bildschirm */
 
-/*
- * Am Rechner blieb main bei 560px stehen: ein schmaler Streifen in der
- * Mitte, und fuer den Foerderplan musste man unter das Bauwerk scrollen.
- * Ab 1100px Breite stehen die Rechnerteile nebeneinander — links
- * einstellen, rechts ablesen und kopieren.
- *
- * 1100px, weil jede Spalte dann wieder die gut 530px bekommt, fuer die die
- * Panels gebaut sind. Ein Tablet quer (1024px) bleibt beim gewohnten
- * Aufbau; die Rechtsseiten (main.legal) auch.
- *
- * Die Mindesthoehe grenzt gegen den Telefon-Block unten ab: ein flaches,
- * breites Fenster (unter 521px hoch) bekommt dessen sparsameren Aufbau,
- * nicht beide halb.
- */
+/* Ab 1100px stehen die Rechnerteile nebeneinander: links einstellen, rechts
+   ablesen. Jede Spalte hat dann die gut 530px, fuer die die Panels gebaut
+   sind. Die Mindesthoehe grenzt gegen den Telefon-Block unten ab. */
 @media (min-width: 1100px) and (min-height: 521px) {
 
   main:not(.legal) {
@@ -1566,24 +1526,9 @@ tr.taken td:not(:first-child):not(.pre) { opacity: .6 }
 
 /* ------------------------------------------------- Telefon im Querformat */
 
-/*
- * Quer ist Hoehe das knappe Gut und Breite im Ueberfluss da. Ohne diese
- * Regeln blieb main bei 560px stehen, links und rechts lag Platz brach,
- * und die Seite war knapp fuenf Bildschirme hoch.
- *
- * Die drei Bedingungen zusammen treffen Telefone im Querformat und sonst
- * nichts:
- *   orientation      selbsterklaerend, allein aber nutzlos — ein
- *                    Desktop-Fenster ist auch "landscape"
- *   max-height 520   Telefone quer sind 330-430px hoch, Tablets und
- *                    Desktops deutlich mehr; die haben Platz genug
- *   min-width 540    schliesst ein hochkant gehaltenes Telefon aus, dessen
- *                    Ansicht durch eine eingeblendete Tastatur flacher als
- *                    breit wuerde
- *
- * Alles hier drin kann im Hochformat nicht greifen. Das ist keine Frage der
- * Sorgfalt, sondern der Logik — und test/e2e/landscape.spec.js haelt es fest.
- */
+/* Telefon quer: Hoehe ist knapp, Breite reichlich da. max-height 520
+   schliesst Tablets und Desktops aus, min-width 540 ein hochkant gehaltenes
+   Telefon, das durch die Tastatur flacher als breit wird. */
 @media (orientation: landscape) and (max-height: 520px) and (min-width: 540px) {
 
   main {
@@ -1681,12 +1626,9 @@ select:hover, input:hover:not(:focus), .pick:hover { border-color: var(--frame) 
 
 /* ------------------------------------------------------- Themenwechsel */
 
-/* Der Vorhang beim Umschalten (siehe revealTheme in app.js): die alte Seite
-   bleibt stehen, die neue senkt sich mit weicher Kante von oben darueber.
-   Die Maske ist 2,5-mal so hoch wie die Seite, oben deckend, unten
-   durchsichtig; sie wandert von unten nach oben und gibt die neue Seite
-   dabei von oben nach unten frei. Das Ueberblenden des Browsers ist
-   abgeschaltet, sonst schienen beide Bilder halb durch. */
+/* Der Vorhang beim Umschalten (revealTheme in app.js): Die neue Seite senkt
+   sich mit weicher Kante ueber die alte. Die Maske ist 2,5-mal so hoch wie
+   die Seite und wandert nach oben; das Ueberblenden des Browsers ist aus. */
 ::view-transition-old(root) { animation: none; mix-blend-mode: normal }
 ::view-transition-new(root) {
   mix-blend-mode: normal;

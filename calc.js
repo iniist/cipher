@@ -161,10 +161,8 @@
   }
 
   /**
-   * Was eine Stufe ausmacht und was sich an ihren Grenzen aendert: Gold
-   * oder Kupfer, Zahl der Plaetze, Maezen-Anteil — dazu, falls die Stufe
-   * davor oder danach anders zahlt, deren Anteil. Grundlage fuer die Zeile
-   * ueber dem Foerderplan.
+   * Kategorie, Zahl der Plaetze und Maezen-Anteil einer Stufe; dazu die
+   * Anteile der Nachbarstufen, wo sie sich unterscheiden.
    * @param {string} buildingId
    * @param {number} level Die Stufe, die gefoerdert wird
    * @returns {{gold:boolean, slots:number, share:number,
@@ -209,13 +207,10 @@
   }
 
   /**
-   * Eine Belohnung so runden, wie das Spiel sie anzeigt.
-   *
-   * Kaufmaennisch auf ganze FP — gemessen an 25 abgelesenen Plaetzen auf
-   * Kupfer- und Gold-Stufen, alle exakt. Ausnahme sind 1 und 3 FP: Sie
-   * lassen sich nicht in Paketen auszahlen (Artikel 7011), das Spiel zeigt
-   * dann den naechsten auszahlbaren Wert. Abgelesen: Castel del Monte Stufe
-   * 112, P6 gerechnet 2,76 -> 4; Alcatraz Stufe 122, P7 gerechnet 0,66 -> 2.
+   * Eine Belohnung so runden, wie das Spiel sie anzeigt: kaufmaennisch auf
+   * ganze FP. 1 und 3 FP lassen sich nicht auszahlen (Artikel 7011), dort
+   * steht der naechste Wert. Abgelesen: Castel del Monte Stufe 112, P6
+   * gerechnet 2,76 -> 4; Alcatraz Stufe 122, P7 gerechnet 0,66 -> 2.
    */
   function roundReward(value) {
     var rounded = Math.floor(value + 0.5 + EPSILON);
@@ -628,17 +623,9 @@
 
   /**
    * Plaetze markieren, die einen Platz ueber sich ueberholen: kleinere
-   * Belohnung, aber hoehere Einzahlung.
-   *
-   * Aus Faktoren zwischen 1,30 und 2,00 kann das nicht entstehen — genau das
-   * haelt der Einheitentest ueber den ganzen Datensatz fest. Erlaubt ist der
-   * Faktor ab 1,00; wer die Faktoren je Platz noch weiter spreizt, landet
-   * vereinzelt hier. Ein getippter Betrag kennt gar keine Schranke: wer P4
-   * mit 500 eintraegt, waehrend P3 bei 300 steht, hat eine Reihenfolge
-   * gebaut, die das Spiel so nicht vergibt. Gezaehlt
-   * werden nur echt kleinere Belohnungen; zwei gleich hohe (P1 = P2 = 5 nach
-   * dem Runden) trennt ohnehin nur der Faktor.
-   *
+   * Belohnung, aber hoehere Einzahlung. Das entsteht nur durch getippte
+   * Betraege oder weit gespreizte Faktoren unter 1,30. Gleich hohe
+   * Belohnungen zaehlen nicht.
    * @param {Array<object>} rows
    * @returns {boolean} ob mindestens eine Zeile ueberholt
    */
@@ -659,20 +646,14 @@
   /**
    * Fremdeinzahlungen den Plaetzen zuordnen, die sie am Ende halten.
    *
-   * Das Spiel vergibt die Plaetze nach dem Betrag. Eine Fremdeinzahlung
-   * steht darum nicht auf dem Platz, auf dem sie gerade steht, sondern auf
-   * dem, den sie behaelt, wenn die Gilde wie geplant einzahlt: 300 FP stehen
-   * jetzt vielleicht auf P2, aber zahlt P2 laut Plan 500, rutschen sie
-   * dahinter. Von P1 abwaerts bekommt deshalb die groesste noch offene
-   * Fremdeinzahlung den Platz, sobald sie mindestens so viel hat, wie die
-   * Gilde dort zahlen wuerde — bei gleichem Betrag behaelt ihn, wer frueher
-   * eingezahlt hat, und das ist sie.
+   * Das Spiel vergibt die Plaetze nach dem Betrag. Von P1 abwaerts bekommt
+   * die groesste noch offene Fremdeinzahlung den Platz, sobald sie mindestens
+   * so viel hat, wie die Gilde dort zahlen wuerde — bei Gleichstand behaelt
+   * ihn, wer zuerst da war, also sie.
    *
-   * Ein vergebener Platz bleibt, wie er ist: dort hat die Gilde schon
-   * gezahlt, und der Betrag dort ist abgelesen. Ein Platz, den du nicht
-   * anbietest, zahlt aus der Gilde niemand — den nimmt jede Fremdeinzahlung,
-   * die bis dorthin kommt. Was unter allen Plaetzen landet, bekommt keinen,
-   * liegt aber trotzdem im Bauwerk.
+   * Ein vergebener Platz bleibt, wie er ist. Einen nicht angebotenen nimmt
+   * jede Fremdeinzahlung. Wer keinen Platz bekommt, liegt trotzdem im
+   * Bauwerk.
    *
    * @param {number[]} amounts Fremdeinzahlungen, in beliebiger Reihenfolge
    * @param {number[]} rewards Belohnung je Platz
@@ -834,14 +815,11 @@
     // Was die Foerderer tatsaechlich einzahlen — das steht so im Plan.
     var payments = paymentsFor(rewards);
 
-    // Vergebene Plaetze, die mehr eingezahlt haben, als der Plan fuer sie
-    // vorsieht (reingesnipt). "Der Reihe nach gesichert" kann dann nicht
-    // stimmen: es naehme an, du haettest schon vor ihnen so viel eingezahlt,
-    // dass der ueberhoehte Betrag sicher ist. Das waere mehr als dein ganzer
-    // Anteil, und fuer die restlichen Plaetze bliebe nichts (Arche Gold 194:
-    // P1 19.580, P2 18.964 -> P3 und P4 "passt nicht", im Spiel passten sie
-    // aber). Wie Fremdeinzahlungen beschreiben sie
-    // einen Stand; ohne eigene Angabe hast du darin noch nichts.
+    // Vergebene Plaetze, die mehr eingezahlt haben als vorgesehen (gesnipt).
+    // "Der Reihe nach gesichert" kann dann nicht stimmen, dein Anteil reichte
+    // dafuer nicht (Arche Gold 194: P1 19.580, P2 18.964). Wie
+    // Fremdeinzahlungen beschreiben sie den jetzigen Stand; ohne Angabe hast
+    // du darin nichts.
     var overpaid = [];
     rewards.forEach(function (reward, index) {
       if (!enabled[index] || !taken[index] || !isFixed(index) || !(reward > 0)) return;
@@ -935,13 +913,9 @@
     }
 
     /**
-     * Den Plan vom Stand aus rechnen, der jetzt im Bauwerk ist.
-     *
-     * Vergebene Plaetze sind mit ihrer Einzahlung drin, dazu das, was du
-     * selbst schon eingezahlt hast. Ein vergebener Platz ist sicher, sobald
-     * hoechstens noch seine Einzahlung offen ist — solange mehr offen ist,
-     * koennte jemand an ihm vorbeiziehen. Der erste offene Platz sichert
-     * deshalb nicht nur sich selbst, sondern auch die vergebenen ab.
+     * Den Plan vom jetzigen Stand aus rechnen. Ein vergebener Platz ist
+     * sicher, sobald hoechstens noch seine Einzahlung offen ist; der erste
+     * offene Platz sichert die vergebenen darum mit ab.
      * @param {number[]} securePay Einzahlung je Platz, mit der `needed` rechnet
      */
     function planFromNow(securePay) {
@@ -976,19 +950,14 @@
         };
       });
 
-      // Fremdeinzahlungen liegen im Bauwerk, ob mit Platz oder ohne. Eine
-      // Absicherung bekommen sie nicht: wer sie ueberbietet, schiebt nur sie
-      // nach unten. Ein Gildenplatz darunter ist nach seiner Einzahlung so
-      // sicher wie sonst — mehr als seine Einzahlung ist dann nicht mehr
-      // offen, und wer eine Fremdeinzahlung darueber ueberbieten wollte,
-      // braeuchte mehr.
+      // Fremdeinzahlungen werden nicht abgesichert: Wer sie ueberbietet,
+      // schiebt nur sie nach unten.
       //
-      // Eine kleinere Fremdeinzahlung dagegen kann nachlegen: wer schon 100
-      // drin hat, braucht bis zu einem Platz mit 310 nur noch 210. Darum
-      // darf nach der Einzahlung eines Gildenplatzes hoechstens seine
-      // Einzahlung abzueglich der groessten kleineren Fremdeinzahlung offen
-      // sein — dann reicht es auch mit Nachlegen nur zum Gleichstand, und
-      // den behaelt, wer zuerst da war.
+      // Eine kleinere kann aber nachlegen: Wer schon 100 drin hat, braucht
+      // bis zu einem Platz mit 310 nur noch 210. Nach der Einzahlung eines
+      // Gildenplatzes darf darum hoechstens seine Einzahlung abzueglich der
+      // groessten kleineren Fremdeinzahlung offen sein. Dann reicht es nur
+      // zum Gleichstand, und den gewinnt, wer zuerst da war.
       var external = placed.total;
       var cap = Infinity; // Hoechstens so viel darf offen sein, damit kein vergebener Platz faellt
       rows.forEach(function (row) {
@@ -1060,36 +1029,22 @@
   var FIT_MIN = 100;
 
   /**
-   * Den Faktor so weit senken, dass alle angebotenen Plaetze passen.
+   * Den Faktor so weit senken, dass alle angebotenen Plaetze passen — fuer
+   * den Fall, dass du schon mehr im Bauwerk hast als noetig.
    *
-   * Gedacht fuer den Fall, dass du schon mehr im Bauwerk hast, als der Plan
-   * vorsieht: Dann bleibt fuer die Plaetze weniger uebrig, und mit dem
-   * gewohnten Faktor fallen hintere heraus. Gesucht wird der hoechste
-   * gemeinsame Faktor, hoechstens options.factor, bei dem kein offener Platz
-   * herausfaellt und danach noch mindestens 1 FP offen ist — den zahlst du
-   * selbst und levelst damit. Ohne diesen Rest schloesse der letzte Platz
-   * die Stufe ab.
+   * Gesucht wird der hoechste gemeinsame Faktor bis options.factor, bei dem
+   * kein offener Platz herausfaellt und mindestens 1 FP zum Leveln bleibt.
+   * Eigene Faktoren offener Plaetze ruhen; vergebene Plaetze und getippte
+   * Betraege bleiben, wie sie sind.
    *
-   * Sicher bleibt jeder Platz auf demselben Weg wie sonst: buildPlan rechnet
-   * mit dem gefundenen Faktor, und was davor noch zu sichern ist, steht wie
-   * immer unter "Sichern".
-   *
-   * Der Faktor gilt fuer alle offenen Plaetze gleich; eigene Faktoren je
-   * Platz zaehlen hier nicht. Vergebene Plaetze behalten ihren Faktor, denn
-   * die haben schon zu dem gezahlt. Ein getippter Betrag bleibt, wie er ist.
-   *
-   * Passt selbst bei 1,00 nicht alles, faellt der hinterste offene Platz weg
-   * (erst P5, dann P4 ...) und die Suche beginnt von vorn. Immer von unten:
-   * Eine Luecke in der Mitte waere schlimmer als ein Platz weniger, denn wer
-   * unter ihr einzahlt, rueckt im Spiel auf und bekommt die hoehere
-   * Belohnung (siehe die Warnung "zahlst du so selbst" in app.js).
+   * Passt selbst 1,00 nicht, faellt der hinterste offene Platz weg und die
+   * Suche beginnt von vorn. Immer von unten: Wer unter einer Luecke einzahlt,
+   * rueckt im Spiel auf und bekommt die hoehere Belohnung.
    *
    * Mit `levelUp` schliesst der letzte angebotene Platz die Stufe ab. Den
-   * Rest, der sonst dir bliebe, teilen sich dafuer alle offenen Plaetze nach
-   * ihrer Belohnung — nicht der letzte allein: der zahlte sonst drauf, etwa
-   * 65 FP fuer 20 FP Belohnung. Kein Platz kommt dabei ueber
-   * options.factor. Reicht das nicht, bleibt es beim Rest fuer dich, und
-   * `levelTooBig` sagt das.
+   * Rest teilen sich alle offenen Plaetze nach ihrer Belohnung, keiner ueber
+   * options.factor; allein zahlte der letzte drauf. Reicht das nicht, sagt es
+   * `levelTooBig`.
    *
    * @param {object} options Wie bei buildPlan; options.factor ist die Obergrenze
    * @param {boolean} [levelUp] Ob der letzte Platz die Stufe abschliessen soll
@@ -1162,10 +1117,9 @@
 
     /**
      * Den Rest auf die offenen Plaetze verteilen, bis der letzte die Stufe
-     * abschliesst. Was du vor dem letzten Platz noch sichern muesstest,
-     * zaehlt mit: das braucht es nicht mehr, wenn die Plaetze es zahlen.
-     * Weil sich mit hoeheren Einzahlungen auch die Absicherung verschiebt,
-     * wird nachgerechnet, bis nichts mehr offen ist.
+     * abschliesst. Was vor ihm noch zu sichern waere, zaehlt mit. Hoehere
+     * Einzahlungen verschieben die Absicherung, darum wird mehrfach
+     * gerechnet.
      */
     function addRest(result) {
       var plan = result.plan;
@@ -1225,15 +1179,9 @@
   }
 
   /**
-   * Eine Anpassung von fitPlan weiterfuehren, nachdem Plaetze vergeben sind.
-   *
-   * Sobald der erste Platz vergeben ist, stehen die Preise im Foerderchat.
-   * Neu gesucht kaeme ein anderer Faktor heraus: Vergebene Plaetze gaelten
-   * mit dem eingestellten Faktor als bezahlt statt mit dem gesenkten, und
-   * die offenen muessten die Luecke tragen (Arche 80, 2.950 FP eigen: P1 fuer
-   * 1.511 ausgeschrieben, nach dem Abhaken mit 1.535 gerechnet, am Ende
-   * fiel P5 weg). Darum gelten die ausgeschriebenen Betraege weiter.
-   *
+   * Eine Anpassung von fitPlan weiterfuehren, nachdem Plaetze vergeben sind:
+   * Die ausgeschriebenen Betraege gelten weiter. Neu gesucht kaemen andere
+   * heraus, als im Chat stehen und gezahlt sind.
    * @param {object} options Wie bei fitPlan
    * @param {{factor:number, pays:Array<number|null>, dropped:number[],
    *   levelSlot:number|null, levelExtra:number, levelTooBig:boolean}} deal

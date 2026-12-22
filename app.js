@@ -39,11 +39,9 @@
   var FACTOR_PRESETS = [180, 185, 190, 192, 195, 200];
 
   /**
-   * Schnellwahl auf Gold-Stufen. Dort zaehlt nur der Gold-Maezen-Bonus,
-   * und der setzt sich zusammen: Arche (ab 101: 5 %, bei 201: 23 %, bis 500:
-   * 40 %), Horizontriss-Siphon (ab 101: 5 %, bei 201: 28 %, bis 500: 50 %)
-   * und Technologien (je einige Prozent). Wer nur die Arche hat, foerdert
-   * um 1,2; wer Arche und Siphon hoch hat, kommt bis 2,0.
+   * Schnellwahl auf Gold-Stufen. Dort zaehlt nur der Gold-Maezen-Bonus aus
+   * Arche, Horizontriss-Siphon und Technologien: Mit der Arche allein sind es
+   * um 1,2, mit allem bis 2,0.
    */
   var GOLD_FACTOR_PRESETS = [100, 120, 130, 150, 175, 200];
 
@@ -58,15 +56,8 @@
   var FACTOR_MAX = 200;
 
   /**
-   * Hoechste Stufe, die das Stufenfeld annimmt.
-   *
-   * Frueher war hier die maxLevel des Bauwerks die Wand. Die stammt aber aus
-   * dem Wiki und sagt nur, bis wohin dort Stufen dokumentiert sind — nicht,
-   * wo das Spiel aufhoert. Wer sein Bauwerk darueber hinaus gezogen hat,
-   * konnte seine Stufe nicht einmal eintippen: das Feld sprang wortlos
-   * zurueck. Die Kostenformel und die Kurve des Zeitalters rechnen beliebig
-   * weit, also darf das Feld das auch. Die Grenze hier ist nur noch ein
-   * Schutz gegen Zahlen, die kein Spielstand hergibt.
+   * Hoechste Stufe, die das Stufenfeld annimmt — nur ein Schutz gegen Zahlen,
+   * die kein Spielstand hergibt. Wo das Spiel aufhoert, sagt maxLevelOf.
    */
   var LEVEL_MAX = 1000;
 
@@ -83,18 +74,15 @@
   var MAX_FAVORITES = 12;
 
   /**
-   * Wie viele Zeilen die Sammlung haelt. Mehr als ein gutes Dutzend
-   * Bauwerke stellt niemand auf einmal in die Foerdergruppe; die Grenze
-   * ist vor allem ein Schutz gegen eine Liste, die keiner mehr uebersieht.
-   * Laeuft sie ueber, faellt die aelteste Zeile heraus.
+   * Wie viele Zeilen die Sammlung haelt; laeuft sie ueber, faellt die
+   * aelteste heraus.
    */
   var MAX_COLLECTED = 15;
 
   /**
-   * Obergrenze fuer einen getippten Betrag. Seit dem Prestige-Update kostet
-   * ein Gold-Bauwerk bis Stufe 500 rund 756 Mio. FP, eine einzelne hohe
-   * Stufe also Millionen — hundert Millionen lassen dafuer Luft und fangen
-   * trotzdem ab, wenn jemand mehrere Stellen zu viel tippt.
+   * Obergrenze fuer einen getippten Betrag. Hohe Gold-Stufen kosten
+   * Millionen; hundert Millionen fangen ab, wenn jemand Stellen zu viel
+   * tippt.
    */
   var AMOUNT_MAX = 100000000;
 
@@ -235,21 +223,16 @@
   var MOVE_LIMIT = 500000;
 
   /**
-   * Daten von der alten Adresse aus dem Link lesen.
+   * Daten von der alten Adresse aus dem Link lesen (umzug.js haengt sie
+   * hinter "#umzug=") und den Anhang sofort aus der Adresse entfernen.
    *
-   * cipher lief zuerst unter cipher-calc.netlify.app. Browser trennen den
-   * Speicher je Adresse; umzug.js haengt ihn dort beim Weiterleiten hinter
-   * "#umzug=". Der Anhang wird sofort aus der Adresse entfernt — er soll
-   * weder in Lesezeichen noch beim Teilen landen.
-   *
-   * Uebernommen wird hier noch nichts: So einen Link kann jeder bauen, etwa
-   * mit falschen Kosten, die dann als selbst eingetragen dastuenden. Darum
-   * fragt cipher erst nach (askForMove).
+   * Gespeichert wird hier nichts: So einen Link kann jeder bauen, etwa mit
+   * falschen Kosten. Darum fragt askForMove erst nach.
    *
    * Mit kommen nur bekannte Schluessel in passender Form und nur, wo hier
-   * noch nichts steht: wer die neue Adresse schon benutzt hat, behaelt seinen
-   * Stand. Die Welten kommen nur als Ganzes mit, wenn hier noch gar kein
-   * Stand liegt — sonst bekaeme der hiesige Stand einen fremden Weltnamen.
+   * noch nichts steht. Die Welten kommen nur mit, wenn hier noch gar kein
+   * Stand liegt — sonst bekaeme der hiesige einen fremden Weltnamen.
+   *
    * @returns {Object<string, string>|null} Schluessel und Rohtext, oder null
    */
   function readMovedStorage() {
@@ -332,9 +315,7 @@
   // ------------------------------------------------------------------ Welten
 
   /**
-   * Die deutschen Spielwelten. Wer auf mehreren spielt, foerdert dort andere
-   * Bauwerke mit einem anderen Faktor — darum hat jede Welt ihren eigenen
-   * Stand. Seit Yorkton im Juli 2024 ist keine dazugekommen; kommt eine,
+   * Die deutschen Spielwelten; jede hat ihren eigenen Stand. Kommt eine dazu,
    * reicht eine Zeile hier.
    */
   var WORLDS = [
@@ -358,26 +339,21 @@
   var WORLD_KEY = "cipher:world";
 
   /**
-   * Die Felder von `cipher:state`, die zur Welt gehoeren — auch, ob die
-   * Chat-Zeile mit FP kopiert wird: das haelt jede Gilde anders. Alles andere —
-   * Theme, Spielername, Kuerzel-Schalter, die Lesarten von Stufe
-   * und Plaetzen — gilt ueberall gleich.
+   * Die Felder von `cipher:state`, die zur Welt gehoeren. Alles andere —
+   * Theme, Spielername, Kuerzel-Schalter, Lesart der Stufe — gilt ueberall.
    */
   var WORLD_FIELDS = ["building", "level", "factor", "goldFactor", "enabled", "taken", "slotsFor",
     "slotFactors", "slotPays", "slotPaysFor", "ownPaid", "ownPaidFor", "foreign", "fit", "fitLevel", "fitDeal", "chatMode", "chatFactor"];
 
   /**
-   * Die Welt, die zuerst gewaehlt wurde ("home"), behaelt die Schluessel, die
-   * es schon vor den Welten gab. Nichts wird dafuer umkopiert: wer nie eine
-   * zweite Welt aufmacht, hat genau den Speicher wie vorher, und fiele der
-   * Umschalter wieder weg, laege alles noch an seinem Platz. Jede weitere
-   * Welt legt ihren Teil unter "cipher:w:<welt>:" ab.
+   * Die zuerst gewaehlte Welt ("home") behaelt die Schluessel ohne Praefix;
+   * jede weitere legt ihren Teil unter "cipher:w:<welt>:" ab. Umkopiert wird
+   * nie.
    *
-   * Ohne Eintrag ist noch keine Welt gewaehlt; dann laeuft alles wie immer.
-   * Wer eine Welt wieder abwaehlt, landet mit `active: null` genau dort:
-   * die alten Schluessel ohne Namen. Die erste Welt bleibt dabei vermerkt,
-   * damit die anderen Welten ihren Stand behalten und die erste ihn bei der
-   * naechsten Wahl zurueckbekommt — Abwaehlen loescht nie etwas.
+   * Ohne Eintrag ist keine Welt gewaehlt. Wer eine wieder abwaehlt, hat
+   * `active: null` und sieht die Schluessel ohne Praefix; "home" bleibt
+   * vermerkt, damit jede Welt ihren Stand bei der naechsten Wahl
+   * zurueckbekommt.
    */
   function normaliseWorld(value) {
     if (!value || !worldById[value.home]) return null;
@@ -591,16 +567,10 @@
   }
 
   /**
-   * In welcher Einheit eine Zeile gelesen wird.
-   *
-   * Grundsaetzlich die des Blocks — auch fuer einen eingestellten Faktor,
-   * denn jeder Faktor ergibt einen Betrag, den man zeigen kann. Wer dort in
-   * FP tippt, stellt den Platz damit auf einen Betrag um.
-   *
-   * Nur ein getippter Betrag bleibt immer in FP: er muesste sonst in einen
-   * Faktor uebersetzt werden, und 10.000 FP auf eine Belohnung von 3.200
-   * ergeben 3,13 — ausserhalb des zulaessigen Bereichs, also nicht
-   * darstellbar.
+   * In welcher Einheit eine Zeile gelesen wird: in der des Blocks. Nur ein
+   * getippter Betrag bleibt immer in FP, denn umgerechnet kann er ausserhalb
+   * der erlaubten Faktoren liegen (10.000 FP auf 3.200 Belohnung waeren
+   * 3,13).
    * @returns {"factor"|"fp"}
    */
   function slotUnitFor(index) {
@@ -670,9 +640,9 @@
   }
 
   /**
-   * Gerechnet wird immer mit der Stufe, die gefoerdert wird — state.level
-   * ist also unabhaengig von der Anzeige. Dieser Versatz uebersetzt zwischen
-   * beidem: 1, wenn im Feld die aktuelle Stufe steht, sonst 0.
+   * state.level ist immer die Stufe, die gefoerdert wird. Dieser Versatz
+   * uebersetzt fuer die Anzeige: 1, wenn im Feld die aktuelle Stufe steht,
+   * sonst 0.
    * @returns {number}
    */
   function levelOffset() { return state.levelMode === "current" ? 1 : 0; }
@@ -696,13 +666,9 @@
   }
 
   /**
-   * Die drei Zustaende eines Platzes, in der Reihenfolge, in der ein Tipp
-   * aufs Haekchen sie durchlaeuft: angeboten -> vergeben -> aus -> angeboten.
-   *
-   * "Vergeben" kommt direkt nach "angeboten", weil das der haeufige Weg ist:
-   * P1 und P2 sind belegt, jetzt werden P3 bis P5 ausgeschrieben. Wer das
-   * Haekchen dafuer herausnahm, bekam frueher einen Eigenanteil, als haette
-   * er P1 und P2 selbst bezahlt.
+   * Die drei Zustaende eines Platzes. Ein Tipp aufs Haekchen schaltet weiter:
+   * angeboten -> vergeben -> aus -> angeboten. "Vergeben" kommt zuerst, weil
+   * es der haeufige Weg ist; "aus" heisst, dass man den Platz selbst zahlt.
    */
   function slotStateOf(index) {
     if (!state.enabled[index]) return "off";
@@ -719,17 +685,13 @@
   }
 
   /**
-   * Beim Vergeben festhalten, was der Platz gekostet hat.
+   * Beim Vergeben festhalten, was der Platz gekostet hat — nur wenn "Faktor
+   * anpassen" gerade andere Preise ausschreibt als der eingestellte Faktor.
+   * Neu gerechnet waeren es andere als die, die im Chat stehen; darum gelten
+   * auch die der offenen Plaetze weiter.
    *
-   * Nur wenn "Faktor anpassen" gerade andere Preise ausschreibt, als der
-   * eingestellte Faktor ergaebe: Die haengen am Stand, und neu gerechnet
-   * waeren es andere als die, die der Foerderer gelesen und gezahlt hat.
-   * Festgehalten werden auch die Preise der offenen Plaetze, denn die stehen
-   * in derselben Zeile im Chat. Sonst bleibt alles, wie es ohne Schalter ist.
-   *
-   * Der Betrag steht in fitDeal.paid und nicht in slotPays: Getippt hat ihn
-   * niemand, und ein eigener Faktor des Platzes soll dabei nicht verloren
-   * gehen. Ein getippter Betrag geht weiter vor.
+   * Der Betrag steht in fitDeal.paid, nicht in slotPays: Dort verdraengte er
+   * den eigenen Faktor des Platzes. Ein getippter Betrag geht vor.
    */
   function keepDealFor(index) {
     if (!state.fit || !lastFit || !lastPlan) return;
@@ -802,12 +764,9 @@
   }
 
   /**
-   * Gesamtkosten, die aus dem Spiel eingetragen sind, Schluessel "id:stufe".
-   *
-   * Eigener Schluessel seit dem Prestige-Update: Was unter cipher:totals
-   * liegt, ist vor dem 5.11.2026 eingetragen und stimmt nicht mehr. Es
-   * bleibt liegen (die Datenschutzseite loescht es mit), wird aber nicht
-   * mehr gelesen.
+   * Selbst eingetragene Gesamtkosten, Schluessel "id:stufe". Was unter
+   * cipher:totals liegt, stammt von vor dem Prestige-Update und wird nicht
+   * gelesen.
    */
   var ownCosts = read(KEY.costs, {});
 
@@ -833,13 +792,8 @@
   var collection = normaliseCollection(read(HERE.collection, []));
 
   /**
-   * Selbst vergebene Kuerzel, nach Bauwerk-Schluessel.
-   *
-   * Ohne Schalter heisst ein Bauwerk mit vollem Namen, mit Schalter mit
-   * seinem Kuerzel aus abbr.js. Was eine Gilde daraus macht, ist beides
-   * nicht: die eine schreibt "Orangerie", die naechste "Orang". Das eigene
-   * Kuerzel ueberschreibt darum beide Stellungen. Darum steht das hier und nicht in data.js — und weil es am
-   * stabilen Schluessel haengt, ueberlebt es jede Erneuerung des Datensatzes.
+   * Selbst vergebene Kuerzel, nach Bauwerk-Schluessel. Sie gehen vor, egal
+   * wie der Schalter "Kuerzel" steht.
    */
   var ownShorts = normaliseShorts(read(KEY.shorts, {}));
 
@@ -875,20 +829,16 @@
   }
 
   /**
-   * Wie ein Bauwerk genannt wird — ueberall, wo cipher es kurz nennt: in der
-   * Chat-Zeile, in der Sammlung, am Merken-Knopf, auf den Favoriten-Chips
-   * und in der Suche. Ein eigenes Kuerzel gilt in beiden Stellungen des
-   * Schalters — wer es vergibt, meint es ausdruecklich.
+   * Wie ein Bauwerk genannt wird, wo cipher es kurz nennt: Chat-Zeile,
+   * Sammlung, Merken-Knopf, Favoriten, Suche.
    */
   function shortName(building) {
     return ownShorts[building.id] || defaultShort(building);
   }
 
   /**
-   * Nur Eintraege behalten, die wirklich eine Zeile enthalten, und je
-   * Bauwerk nur einen. Das Bauwerk steht nur zum Wiedererkennen dabei;
-   * gezeigt wird immer der gespeicherte Text, damit eine gesammelte Zeile
-   * auch dann noch stimmt, wenn sich der Datensatz darunter geaendert hat.
+   * Nur Eintraege mit Text behalten, je Bauwerk einen. Gezeigt wird immer der
+   * gespeicherte Text, auch wenn sich der Datensatz geaendert hat.
    */
   function normaliseCollection(value) {
     if (!Array.isArray(value)) return [];
@@ -922,14 +872,8 @@
   }
 
   /**
-   * Nur Eintraege behalten, deren Bauwerk es noch gibt und deren Stufe passt
-   * — und je Bauwerk nur einen.
-   *
-   * Ein Favorit ist ein Bauwerk; seine Stufe ist die, auf der es gerade
-   * steht, und die wandert mit (siehe syncFavoriteLevel). Aeltere Staende
-   * konnten dasselbe Bauwerk mehrfach enthalten, weil jede Stufe ein
-   * eigener Eintrag war. Davon bleibt der vorderste, also der zuletzt
-   * benutzte.
+   * Nur Eintraege behalten, deren Bauwerk es gibt und deren Stufe passt, je
+   * Bauwerk den vordersten.
    */
   function normaliseFavorites(value) {
     if (!Array.isArray(value)) return [];
@@ -947,15 +891,9 @@
   }
 
   /**
-   * Was zuletzt geschrieben wurde — beim Start der Stand, wie er geladen
-   * (oder als Vorgabe gebildet) wurde.
-   *
-   * Geschrieben wird nur, wenn sich etwas geaendert hat. Vorher legte schon
-   * der blosse Aufruf der Seite `cipher:state` an, weil der Start das Theme
-   * setzte und render() am Ende immer speicherte. Die Datenschutzerklaerung
-   * stuetzt die Speicherung aber darauf, dass sie fuer das *gewuenschte*
-   * Weiterarbeiten erforderlich ist (§ 25 Abs. 2 Nr. 2 TDDDG) — eine
-   * Vorgabe zu speichern, die niemand gewaehlt hat, ist das nicht.
+   * Was zuletzt geschrieben wurde. Geschrieben wird nur bei einer Aenderung,
+   * nie beim blossen Aufruf: Die Datenschutzerklaerung stuetzt die
+   * Speicherung darauf, dass sie gewuenscht ist (§ 25 Abs. 2 Nr. 2 TDDDG).
    */
   var lastPersisted = JSON.stringify(state);
 
@@ -991,11 +929,8 @@
   // -------------------------------------------------------------------- Theme
 
   /**
-   * Die Browserfarbe (meta theme-color) an das Theme angleichen. Als
-   * installierte App faerbt Android damit Status- und Navigationsleiste;
-   * stuende dort fest das Blau der Blaupause, liefe bei jedem anderen Theme
-   * ein blauer Balken ueber und unter der Seite. Genommen wird --bg des
-   * gerade gesetzten Themes, damit die Farben nur an einer Stelle stehen.
+   * Die Browserfarbe (meta theme-color) auf --bg des Themes stellen. Android
+   * faerbt damit in der installierten App Status- und Navigationsleiste.
    */
   function syncThemeColor() {
     var color = window.getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
@@ -1031,11 +966,9 @@
   }
 
   /**
-   * Den Wechsel als Vorhang zeigen: die neue Seite senkt sich mit weicher
-   * Kante von oben ueber die alte. Die View Transitions API fotografiert
-   * dafuer die alte Seite, `apply` stellt die neue ein, das Absenken macht
-   * CSS (siehe "Themenwechsel" in styles.css). Ohne die API, bei reduzierter
-   * Bewegung oder ohne Anlass (`animate` falsch) wird sofort umgeschaltet.
+   * Den Wechsel als Vorhang zeigen (siehe "Themenwechsel" in styles.css).
+   * Ohne View Transitions API, bei reduzierter Bewegung oder ohne `animate`
+   * wird sofort umgeschaltet.
    */
   function revealTheme(apply, animate) {
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1076,22 +1009,6 @@
   }
 
   /**
-   * Die Suche filtert das Auswahlfeld nicht, sondern zeigt ihre Treffer als
-   * eigene Liste darunter.
-   *
-   * Der erste Entwurf hat das Auswahlfeld eingeschraenkt und das gerade
-   * gewaehlte Bauwerk zusaetzlich darin behalten, damit Feld und Plan nicht
-   * auseinanderlaufen. Das Ergebnis war irrefuehrend: bei drei Treffern
-   * standen vier Eintraege in der Liste, einer davon unter einem Zeitalter,
-   * das mit der Suche nichts zu tun hatte.
-   *
-   * So herum gibt es den Widerspruch nicht. Das Auswahlfeld zeigt immer
-   * alle Bauwerke und immer das wirklich gewaehlte, die Trefferzahl stimmt
-   * mit dem ueberein, was darunter steht, und nichts wechselt das Bauwerk
-   * ohne einen Klick. Auf dem Telefon spart es zusaetzlich den Weg durch
-   * die native Liste mit 49 Eintraegen.
-   */
-  /**
    * Text zeichenweise falten und dabei merken, aus welchem Zeichen des
    * Originals jedes gefaltete Zeichen stammt. Das braucht die Hervorhebung:
    * "ß" wird zu "ss", die Stellen verschieben sich also gegeneinander.
@@ -1122,18 +1039,10 @@
   }
 
   /**
-   * Treffer suchen und nach Fundstelle ordnen.
-   *
-   * Die Suche greift auch auf das Zeitalter — "titan" soll die drei
-   * Saturn-Tore finden. Das erzeugt aber Treffer, denen man nichts ansieht:
-   * "ho" findet den Markusdom, obwohl in "Markusdom" kein "ho" steht, weil
-   * er im Hochmittelalter liegt.
-   *
-   * Zwei Dinge machen das lesbar. Erstens stehen Namenstreffer vor
-   * Zeitalter-Treffern, sonst landet der eigentlich gemeinte Fund ganz
-   * unten. Zweitens wird in der Liste genau die Stelle hervorgehoben, die
-   * getroffen hat — man sieht also, ob der Name oder das Zeitalter gemeint
-   * war.
+   * Treffer suchen: im Namen, im Kuerzel und im Zeitalter ("titan" findet die
+   * Saturn-Tore). Namenstreffer stehen vorn, und die Liste hebt die
+   * Fundstelle hervor — sonst saehe man "ho" beim Markusdom nicht an, dass es
+   * vom Hochmittelalter kommt.
    */
   function matchesFor(query) {
     var needle = normalise(query).trim();
@@ -1219,35 +1128,20 @@
   // ------------------------------------------------------- Bauwerksauswahl
 
   /*
-   * Die eigene Auswahlliste statt der nativen des Browsers.
-   *
-   * Die native Liste war auf dem Telefon bei 49 Bauwerken der muehsamste
-   * Weg: Android zeigt ein langes Blatt ohne Suche, das iPhone ein Drehrad,
-   * auf dem man wenig auf einmal sieht. Hier kommt ein Blatt von unten mit
-   * Suchfeld oben, Zeitaltern als mitlaufenden Ueberschriften und dem
-   * gewaehlten Bauwerk in der Mitte.
-   *
-   * Was der Browser bei einem <select> umsonst mitbringt, muss eine eigene
-   * Liste selbst leisten. Das meiste davon kommt vom <dialog> mit
-   * showModal(): Fokusfang, stillgelegter Hintergrund, Esc, Top-Layer. Der
-   * Rest steht hier:
-   *   - Zurueck-Geste: ein eigener Verlaufseintrag, damit "zurueck" das Blatt
-   *     schliesst und nicht die Seite verlaesst
-   *   - Tastatur: Pfeile, Bild auf/ab, Pos1/Ende, Enter, Leertaste, Esc und
-   *     Lostippen (Muster "Combobox mit Listbox", aria-activedescendant)
-   *   - Bildschirmtastatur: das Blatt rueckt ueber sie, statt verdeckt zu
-   *     werden (visualViewport)
-   *   - Wischen nach unten am Kopf schliesst, Tippen daneben auch
-   *   - Hintergrund scrollt nicht mit
-   *   - der Fokus kehrt auf den Knopf zurueck
+   * Die eigene Auswahlliste statt der nativen des Browsers, die bei 49
+   * Bauwerken auf dem Telefon muehsam ist. Fokusfang, stiller Hintergrund und
+   * Esc kommen vom <dialog>. Hier stehen:
+   * - Zurueck-Geste (eigener Verlaufseintrag)
+   * - Tastatur nach dem Muster "Combobox mit Listbox"
+   * - Platz fuer die Bildschirmtastatur (visualViewport)
+   * - Wischen nach unten und Tippen daneben schliessen
    */
   var SHEET_QUERY = "(max-width: 640px)";
 
   /*
-   * Die Zurueck-Geste fuer Welten und Menue, wie bei der Bauwerksauswahl:
-   * Beim Oeffnen kommt ein eigener Eintrag in den Verlauf, "zurueck" schliesst
-   * dann das Blatt. Android schliesst ein <dialog> dabei von selbst, das
-   * iPhone verliesse sonst die Seite.
+   * Die Zurueck-Geste fuer Welten und Menue: Beim Oeffnen kommt ein eigener
+   * Eintrag in den Verlauf, "zurueck" schliesst dann das Blatt. Ohne ihn
+   * verliesse man auf dem iPhone die Seite.
    */
   /** Das offene Blatt, dessen Eintrag im Verlauf obenauf liegt. */
   var sheetInHistory = null;
@@ -1404,10 +1298,8 @@
   }
 
   /**
-   * Das Blatt ueber die Bildschirmtastatur ruecken. Chrome auf Android und
-   * Safari verkleinern beim Einblenden der Tastatur nur den sichtbaren
-   * Ausschnitt, nicht das Fenster — ein unten verankertes Blatt laege sonst
-   * zur Haelfte hinter ihr.
+   * Das Blatt ueber die Bildschirmtastatur ruecken. Sie verkleinert nur den
+   * sichtbaren Ausschnitt, nicht das Fenster; das Blatt laege sonst dahinter.
    */
   /** Das Blatt, das gerade ueber der Tastatur gehalten wird. */
   var viewportSheet = null;
@@ -1660,11 +1552,8 @@
   }
 
   /**
-   * Die fuenf Faktorzeilen einmalig aufbauen.
-   *
-   * Einmalig, nicht bei jedem Zeichnen: in den Zeilen stehen Textfelder,
-   * und ein neu geschriebenes innerHTML wuerde bei jedem Tastendruck den
-   * Cursor verlieren. Gezeichnet werden spaeter nur noch die Werte.
+   * Die Faktorzeilen aufbauen — nur wenn sich ihre Zahl aendert. Neu
+   * geschriebenes innerHTML naehme den Textfeldern beim Tippen den Cursor.
    */
   function buildSlotRows(count) {
     var rows = [];
@@ -1686,12 +1575,8 @@
           '<button type="button" class="slot-reset" data-slot-reset="' + index + '" hidden' +
             ' aria-label="P' + slot + ' wieder dem Wert oben folgen lassen">×</button>' +
           "</div>" +
-          // Die jeweils andere Einheit, leise darunter — dieselbe Idee wie
-          // bei der Stufe, wo unter "80" steht, dass 81 gefoerdert wird.
-          //
-          // Ausserhalb der Flex-Zeile, nicht als umbrechendes Glied darin:
-          // ein Umbruch greift vor dem Schrumpfen, und dann faellt bei 320
-          // Pixeln das Kreuz auf eine eigene Zeile.
+          // Die andere Einheit, ausserhalb der Flex-Zeile: Darin fiele bei
+          // 320 Pixeln das Kreuz auf eine eigene Zeile.
           '<span class="slot-hint"></span>' +
         "</li>"
       );
@@ -1700,17 +1585,9 @@
   }
 
   /**
-   * Die Platzzeilen auf den Stand bringen.
-   *
-   * Ein Platz folgt dem Wert oben, bis jemand ihn hier anfasst — danach ist
-   * er eigen, traegt das Kreuz zum Zuruecknehmen und bleibt stehen, wenn
-   * der obere Wert sich bewegt. Der obere Wert zeigt damit immer etwas
-   * Wahres und muss nie ausgegraut werden.
-   *
-   * Angefasst wird in einer von zwei Einheiten: als Arche-Faktor oder als
-   * Betrag in FP. Das ist dieselbe Zahl — die Einzahlung dieses Platzes —
-   * und darum ein Feld, kein zweites daneben. Der Umschalter im Block
-   * waehlt, was eine folgende Zeile zeigt und was beim Tippen gemeint ist.
+   * Die Platzzeilen auf den Stand bringen. Ein Platz folgt dem Wert oben, bis
+   * ihn hier jemand aendert — als Faktor oder als Betrag, zwei Einheiten
+   * derselben Zahl.
    */
   function renderSlots(plan) {
     // Eine Kupfer-Stufe hat fuenf Plaetze, eine Gold-Stufe sieben.
@@ -1758,12 +1635,8 @@
   }
 
   /**
-   * Was im Feld eines Platzes steht — in der Einheit dieser Zeile.
-   *
-   * Ohne Plan (fuer die Stufe fehlen Gesamtkosten oder P1) gibt es keinen
-   * Betrag zu zeigen. Ein getippter steht trotzdem da, er haengt an nichts;
-   * ein gerechneter bleibt leer, denn eine erfundene Zahl waere schlimmer
-   * als ein leeres Feld.
+   * Was im Feld eines Platzes steht, in der Einheit dieser Zeile. Ohne Plan
+   * bleibt ein gerechneter Betrag leer.
    */
   function slotFieldValue(index, plan) {
     if (slotUnitFor(index) !== "fp") return formatFactor(effectiveFactors()[index]);
@@ -1772,14 +1645,9 @@
   }
 
   /**
-   * Dieselbe Zahl in der anderen Einheit, als leiser Nachsatz.
-   *
-   * Steht im Feld eine andere Einheit als im Umschalter, nennt der Nachsatz
-   * auch die des Feldes: "10.000 FP ≙ Faktor 3,13". Getippt wird naemlich in
-   * der Einheit, die man gerade sieht — sonst zerschiesst ein Klick in ein
-   * Feld mit 10.000 diesen Betrag, weil er als Faktor gelesen und auf 2,00
-   * gestutzt wird. Sichtbar muss der Unterschied dafuer sein, und hier ist
-   * die Zeile breit genug; neben dem Feld waere sie es bei 320 Pixeln nicht.
+   * Dieselbe Zahl in der anderen Einheit. Weicht die Einheit des Feldes vom
+   * Umschalter ab, steht sie dabei ("10.000 FP ≙ Faktor 3,13"): Getippt wird
+   * in der Einheit, die man sieht.
    */
   /** Der Faktor, den eine Einzahlung auf diese Belohnung bedeutet. */
   function impliedFactor(row) {
@@ -1804,13 +1672,9 @@
   }
 
   /**
-   * Das Abzeichen am zugeklappten Block.
-   *
-   * Sind alle eigenen Werte Faktoren, nennt es die Spanne — die ist
-   * aussagekraeftig, weil alle fuenf dieselbe Groesse messen. Betraege
-   * lassen sich so nicht zusammenfassen: 50 bis 10.000 waere die Spanne
-   * zwischen P5 und P1 und damit voellig normal. Dann steht dort, wie viele
-   * Plaetze eigene Werte tragen.
+   * Das Abzeichen am zugeklappten Block: die Spanne der Faktoren, bei
+   * getippten Betraegen nur die Anzahl — eine Spanne von P5 bis P1 sagte da
+   * nichts.
    */
   function renderSlotsBadge(own, anyPay, values) {
     $("slotsBadge").hidden = own === 0;
@@ -1872,13 +1736,9 @@
   // ----------------------------------------------------------------- Rendern
 
   /**
-   * Stufenfeld, seine Beschriftung und der Umschalter darueber.
-   *
-   * Dieselbe Zahl heisst fuer die einen "das Bauwerk steht auf 80", fuer die
-   * anderen "es wird gerade auf 81 gezogen". Beides ist verbreitet, und wer
-   * die falsche Lesart annimmt, rechnet eine Stufe daneben. Der Umschalter
-   * stellt die Lesart ein, die Zeile unter dem Feld nennt jeweils die andere
-   * Zahl — damit steht die Antwort da, egal wie herum jemand denkt.
+   * Stufenfeld, Beschriftung und Umschalter. Die einen lesen die Zahl als
+   * "steht auf 80", die anderen als "wird auf 81 gezogen"; die Zeile darunter
+   * nennt darum immer die andere.
    */
   function renderLevelField() {
     var offset = levelOffset();
@@ -1905,12 +1765,8 @@
   var shortFieldFor = null;
 
   /**
-   * Das Kuerzelfeld auf das gewaehlte Bauwerk stellen.
-   *
-   * Im Feld steht nur ein eigenes Kuerzel; der Platzhalter traegt den Namen
-   * aus dem Datensatz. Leer heisst damit nicht "kein Name", sondern "der aus
-   * dem Datensatz" — und das steht als Wort da, nicht als Regel, die man
-   * kennen muss.
+   * Das Kuerzelfeld auf das gewaehlte Bauwerk stellen. Leer heisst "Name aus
+   * dem Datensatz", der steht als Platzhalter da.
    */
   function renderShortField(building) {
     var input = $("buildingShort");
@@ -1983,9 +1839,8 @@
     syncFavoriteLevel();
     renderFavorites();
 
-    // Seit dem Prestige-Update stimmen die Kosten im Datensatz nicht mehr.
-    // Gerechnet wird nur mit Gesamtkosten, die aus dem Spiel eingetragen
-    // sind; die Belohnungen folgen daraus exakt (Calc.rewardsFromCost).
+    // Aus den Gesamtkosten folgen alle Belohnungen (Calc.rewardsFromCost).
+    // Die Kosten in data.js gelten seit dem Prestige-Update nicht mehr.
     var total = costOf(state.building, state.level);
     renderNote(building, total);
     renderPlanInfo();
@@ -2094,10 +1949,9 @@
   }
 
   /**
-   * Eintraege, die beim letzten Wechsel von Bauwerk oder Stufe weggefallen
-   * sind, samt Bauwerk und Stufe, zu der sie gehoeren; null, wenn es nichts
-   * zurueckzuholen gibt. Nur im Arbeitsspeicher: es geht um den
-   * Fehltipp von eben, nicht um eine Ablage.
+   * Eintraege, die beim letzten Wechsel weggefallen sind, samt Bauwerk und
+   * Stufe, oder null. Nur im Arbeitsspeicher: Es geht um den Fehltipp von
+   * eben.
    */
   var dropped = null;
 
@@ -2184,12 +2038,9 @@
   }
 
   /**
-   * Der Block "Schon im Bauwerk": deine FP und die Einzahlungen anderer.
-   *
-   * Leer rechnet cipher wie immer: vor jedem vergebenen Platz der Reihe
-   * nach abgesichert. Sobald ein Stand eingetragen ist, rechnet es vom
-   * Bauwerk aus, wie es jetzt ist. Fremdeinzahlungen sind immer so ein
-   * Stand — mit ihnen heisst ein leeres Feld fuer deine FP darum 0.
+   * Der Block "Schon im Bauwerk". Leer nimmt cipher an, dass der Reihe nach
+   * gesichert wurde. Mit einem Stand rechnet es vom Bauwerk aus, wie es jetzt
+   * ist; bei Fremdeinzahlungen heisst ein leeres eigenes Feld darum 0.
    */
   function renderStand(plan) {
     var amounts = foreignAmounts();
@@ -2273,10 +2124,8 @@
   }
 
   /**
-   * Die Felder fuer Fremdeinzahlungen: eins je Betrag und immer ein leeres
-   * am Ende, in das der naechste kommt. Gebaut wird nur, wenn die Zahl der
-   * Felder nicht mehr stimmt, und nur am Ende der Liste — ein neu
-   * geschriebenes Feld verloere sonst mitten im Tippen den Cursor.
+   * Die Felder fuer Fremdeinzahlungen, am Ende immer ein leeres. Gebaut wird
+   * nur am Listenende, damit beim Tippen der Cursor bleibt.
    */
   function renderForeign(plan) {
     var list = $("foreignList");
@@ -2338,11 +2187,7 @@
 
   /**
    * Plaetze, die aus sind, obwohl ein kleinerer darunter noch im Spiel ist.
-   *
-   * P5 oder P4 wegzulassen ist ueblich: sie bringen wenig und kosten eine
-   * weitere Runde Ausschreiben. P1 oder P2 selbst zu zahlen, waehrend P3
-   * angeboten wird, tut dagegen niemand mit Absicht — gemeint ist fast
-   * immer "schon belegt", und das heisst hier "vergeben".
+   * Das ist fast immer ein Versehen: Gemeint ist "vergeben".
    * @returns {string[]} z. B. ["P1", "P2"]
    */
   function skippedAbove(plan) {
@@ -2385,15 +2230,8 @@
   }
 
   /**
-   * Die fuenf Tabellenzeilen einmalig aufbauen.
-   *
-   * Frueher wurde die Tabelle bei jedem Zeichnen neu geschrieben. Seit die
-   * Zahl unter "Kosten" sich direkt in der Zeile bearbeiten laesst, geht
-   * das nicht mehr: ein neues innerHTML naehme dem Feld bei jedem
-   * Tastendruck den Cursor — dieselbe Lage wie bei buildSlotRows. Gebaut
-   * wird also einmal, danach werden nur Werte nachgezogen. Nebenbei bleibt
-   * so auch der Fokus auf einer Checkbox stehen, ohne dass ihn jemand
-   * zurueckgeben muss.
+   * Die Tabellenzeilen aufbauen — wie buildSlotRows nur, wenn sich ihre Zahl
+   * aendert, sonst verloeren Feld und Checkbox den Fokus.
    */
   function buildRows(count) {
     var rows = [];
@@ -2476,11 +2314,9 @@
   }
 
   /**
-   * Ob sich die Einzahlung eines Platzes in der Tabelle oeffnen laesst.
-   *
-   * Am Haekchen, nicht daran, ob der Plan den Platz gerade anbietet: ein
-   * getippter Betrag, der nicht mehr passt, macht ihn "passt nicht" — und
-   * genau dann muss er sich noch korrigieren lassen, auch mitten im Tippen.
+   * Ob sich die Einzahlung eines Platzes oeffnen laesst. Es zaehlt das
+   * Haekchen, nicht ob der Plan ihn anbietet: Ein getippter Betrag, der nicht
+   * passt, muss sich korrigieren lassen.
    */
   function payEditable(row, index) {
     if (row.foreign) return false;
@@ -2495,13 +2331,9 @@
   }
 
   /**
-   * Der Platz, dessen Einzahlung gerade in der Tabelle bearbeitet wird —
-   * und in welcher Einheit dort getippt wird. null, wenn keiner offen ist.
-   *
-   * Die Einheit gehoert nur zu diesem Feld. Wer auf eine FP-Zahl tippt, will
-   * meist einen Betrag eintragen, darum steht sie auf FP; nur ein Platz mit
-   * eigenem Faktor oeffnet in Faktor. Der Umschalter im Block oben bleibt
-   * davon unberuehrt.
+   * Der Platz, dessen Einzahlung gerade in der Tabelle bearbeitet wird, und
+   * die Einheit dabei; null, wenn keiner offen ist. Vorgabe ist FP, nur ein
+   * Platz mit eigenem Faktor oeffnet in Faktor.
    * @type {{index: number, unit: "factor"|"fp"}|null}
    */
   var payEdit = null;
@@ -2540,12 +2372,9 @@
   }
 
   /**
-   * Die schmale Zeile unter dem bearbeiteten Platz: die andere Einheit,
-   * der Umschalter, das Zuruecknehmen und "Fertig".
-   *
-   * Sie steht nur im DOM, solange ein Platz offen ist — die Tabelle hat
-   * sonst genau fuenf Zeilen, und so soll es fuer alles bleiben, das sie
-   * zaehlt.
+   * Die Zeile unter dem bearbeiteten Platz: andere Einheit, Umschalter,
+   * Zuruecksetzen, "Fertig". Sie steht nur im DOM, solange ein Platz offen
+   * ist.
    */
   function renderPayEditBar(plan) {
     var bar = $("rows").querySelector("tr.pay-edit");
@@ -2626,16 +2455,8 @@
   }
 
   /**
-   * Was in der Spalte "Sichern" steht.
-   *
-   * Beide verbreiteten Lesarten auf einmal: oben der Schritt, den dieser
-   * Platz kostet, klein darunter der Stand deiner eigenen FP im Bauwerk,
-   * wenn er sicher ist. Frueher schaltete ein Tipp auf den Kopf zwischen
-   * beiden um — das fand kaum jemand, und gefragt war gerade die Summe.
-   *
-   * "Sicher" steht, wo nichts nachzulegen ist; die Summe darunter bleibt,
-   * damit man auch dort ablesen kann, was bis hierhin drin sein muss.
-   *
+   * Was in der Spalte "Sichern" steht: oben der Schritt fuer diesen Platz,
+   * darunter der Stand der eigenen FP, sobald er sicher ist.
    * @param {object} row Zeile aus dem Plan
    * @param {number} running Summe der Absicherungen bis hier einschliesslich
    */
@@ -2747,11 +2568,9 @@
   }
 
   /**
-   * Schalter, sichtbare Fassung und Knopf auf den Stand bringen. Kopiert
-   * wird erst mit Namen: ohne ihn weiss die Gilde nicht, von wem die
-   * Foerderung ist. Bis dahin fuehrt der Knopf ins Namensfeld. Und ein
-   * aktiver Kopierknopf ueber einem leeren Kasten sieht bedienbar aus, tut
-   * aber nichts — der bleibt aus.
+   * Schalter, sichtbare Fassung und Knopf auf den Stand bringen. Ohne Namen
+   * fuehrt der Knopf ins Namensfeld, denn die Gilde muss wissen, von wem die
+   * Foerderung ist.
    */
   function renderChatCopy() {
     var points = state.chatMode === "points";
@@ -2772,26 +2591,14 @@
   // ---------------------------------------------------------------- Sammlung
 
   /*
-   * Wer mehrere Bauwerke gleichzeitig in die Foerdergruppe stellt, braucht
-   * am Ende eine Nachricht mit allen Zeilen darin. Bisher war der Umweg
-   * dafuer eine Notiz ausserhalb: kopieren, wegschreiben, naechstes
-   * Bauwerk, wieder kopieren. Die Sammlung ist diese Notiz — nur an der
-   * Stelle, an der die Zeilen ohnehin entstehen.
-   *
-   * Gesammelt wird beim Kopieren und nicht ueber einen eigenen Knopf. Der
-   * Grund ist die Wahl zwischen "Nur Plaetze" und "Mit FP": ein Knopf
-   * "Sammeln" muesste sie ein zweites Mal stellen. Der Schalter ueber der
-   * Zeile hat sie schon beantwortet, also nimmt die Sammlung genau die
-   * Zeile, die auch in der Zwischenablage landet.
+   * Die Sammlung macht aus den Zeilen mehrerer Bauwerke eine Nachricht.
+   * Gesammelt wird beim Kopieren, damit die Wahl "Nur Plaetze" oder "Mit FP"
+   * nicht zweimal noetig ist.
    */
 
   /**
-   * Die Zeile eines Bauwerks in die Sammlung legen.
-   *
-   * Mitgemerkt wird, wo in der Zeile der Name des Bauwerks steht. Stellt
-   * jemand danach den Schalter "Kuerzel" um oder vergibt ein eigenes, zieht
-   * die Zeile mit — sonst staende in einer Nachricht "AO" neben
-   * "Terrakotta-Armee", je nachdem, wann kopiert wurde.
+   * Die Zeile eines Bauwerks in die Sammlung legen. Gemerkt wird auch, wo der
+   * Name steht, damit er spaeter mit dem Schalter "Kuerzel" mitzieht.
    */
   function collect(id, text) {
     if (!text) return;
@@ -2877,13 +2684,9 @@
   }
 
   /**
-   * Die Zeile ueber dem Foerderplan: Kategorie, Plaetze und Maezen-Anteil.
-   *
-   * Der Anteil springt an festen Stufen (Artikel 7011): 40 % bis 69, ab 70
-   * nur noch 25 % — die Plaetze bringen dann gut ein Drittel weniger,
-   * obwohl die Stufe teurer ist. Damit das niemand fuer einen Fehler haelt,
-   * nennt die Zeile auf der ersten Stufe nach einer Grenze, was davor galt,
-   * und auf der letzten davor, was ab der naechsten gilt.
+   * Die Zeile ueber dem Foerderplan. An den Grenzen des Maezen-Anteils
+   * (Artikel 7011) nennt sie auch, was davor galt oder danach gilt, damit
+   * niemand den Sprung fuer einen Fehler haelt.
    */
   function renderPlanInfo() {
     var info = Calc.levelInfo(state.building, state.level);
@@ -2903,16 +2706,9 @@
   }
 
   /**
-   * Der Hinweis ueber dem Plan: die Bitte um die Gesamtkosten der Stufe.
-   *
-   * Seit dem Prestige-Update (5.11.2026) sind die Stufenkosten neu verteilt,
-   * und weder Wiki noch Datensatz kennen sie schon. Das Spiel zeigt sie
-   * aber im Foerderfenster im Balken ("0/136088"). Mit dieser einen Zahl
-   * stehen alle Belohnungen exakt fest, also fragt cipher genau danach —
-   * einmal je Bauwerk und Stufe, danach ist sie gemerkt.
-   *
-   * Bauwerke ohne Gold-Kategorie enden bei Stufe 200; render() laesst das
-   * Stufenfeld darueber gar nicht erst hin.
+   * Der Hinweis ueber dem Plan. Fehlen die Kosten der Stufe in der Tabelle,
+   * fragt er nach den Gesamt-FP aus dem Foerderfenster; daraus folgen alle
+   * Belohnungen exakt.
    */
   function renderNote(building, total) {
     var html = "";
@@ -2949,13 +2745,7 @@
     return -1;
   }
 
-  /**
-   * Die Stufe eines gemerkten Bauwerks mitfuehren.
-   *
-   * Wer sein gemerktes Bauwerk eine Stufe weiterzieht, musste es vorher neu
-   * merken — und hatte es dann zweimal in der Liste. Jetzt ist die Stufe im
-   * Favoriten schlicht die, auf der das Bauwerk zuletzt stand.
-   */
+  /** Die Stufe eines Favoriten ist die, auf der das Bauwerk zuletzt stand. */
   function syncFavoriteLevel() {
     var index = favoriteIndex(state.building);
     if (visiting !== state.building) visiting = null;
@@ -2970,14 +2760,12 @@
 
   /**
    * Ein gemerktes Bauwerk, das gerade auf einer anderen als seiner gemerkten
-   * Stufe angesehen wird; null, wenn das nicht so ist.
+   * Stufe angesehen wird, sonst null.
    *
-   * Dazu kommt es ueber die Links der Bauwerksseiten: Wer in der Tabelle
-   * Stufe 80 antippt, will nachschlagen, nicht seine Arche von 150 auf 80
-   * setzen. Der Favorit bleibt darum stehen, bis man ihn antippt oder die
-   * angesehene Stufe ausdruecklich merkt. Im normalen Betrieb wandert seine
-   * Stufe bei jedem Schritt mit, die beiden koennen beim Start also nur
-   * nach einem Link auseinanderliegen — gespeichert werden muss nichts.
+   * Dazu fuehren die Links der Bauwerksseiten: Wer dort Stufe 80 antippt,
+   * will nachschlagen. Der Favorit bleibt stehen, bis man ihn antippt oder
+   * die Stufe merkt. Sonst wandert seine Stufe immer mit, ein Unterschied
+   * beim Start kommt also nur von einem Link.
    */
   var visiting = null;
 
@@ -2987,13 +2775,8 @@
   }
 
   /**
-   * Beim Wechsel auf ein gemerktes Bauwerk dessen Stufe uebernehmen.
-   *
-   * Ohne das wuerde syncFavoriteLevel gleich darauf die mitgebrachte Stufe
-   * des vorigen Bauwerks in den Favoriten schreiben: von der Arche auf 81
-   * per Auswahlfeld zu Notre Dame gewechselt, und Notre Dames gemerkte 42
-   * waeren ueberschrieben. So ist der Wechsel per Auswahlfeld oder Suche
-   * dasselbe wie der Tipp auf den Chip.
+   * Beim Wechsel auf ein gemerktes Bauwerk dessen Stufe uebernehmen. Sonst
+   * schriebe syncFavoriteLevel die Stufe des vorigen Bauwerks hinein.
    */
   function adoptFavoriteLevel() {
     var index = favoriteIndex(state.building);
@@ -3001,25 +2784,8 @@
   }
 
   /**
-   * Ein Favorit ist ein Bauwerk — jedes hoechstens einmal —, und seine
-   * Stufe ist die, auf der es zuletzt stand. Sie wandert beim Leveln mit,
-   * ohne dass man neu merken muss.
-   *
-   * Die Liste ist "zuletzt benutzt zuerst": Merken und Antippen stellen
-   * einen Eintrag nach vorn. Der erste Chip ist damit das, womit zuletzt
-   * gearbeitet wurde — im Normalfall also das Aktive. Wen das Wandern
-   * stoert, der stellt in den Einstellungen "alphabetisch" ein (favAlpha);
-   * dann steht jeder Chip fest an seinem Platz, das Aktive zeigt nur die
-   * Hervorhebung.
-   *
-   * Der Knopf beschriftet sich mit dem, was er merkt, und die Liste steht
-   * oben im Panel statt ganz unten dahinter. Vorher war beides unauffaellig:
-   * ein graues Label und ein kleiner Stern hinter Suche, Stufe, Name und
-   * Faktor, auf dem Telefon also ausserhalb des ersten Bildschirms.
-   *
-   * Solange nichts gemerkt ist, faellt der Streifen ganz weg. Der Knopf
-   * erklaert die Funktion dann allein — besser als ein leerer Platzhalter
-   * an der prominentesten Stelle der Seite.
+   * Die Favoriten, zuletzt benutzte zuerst oder alphabetisch (favAlpha). Ohne
+   * Favoriten faellt der Streifen weg.
    */
   function renderFavorites() {
     // Nur angesehen ist nicht das Gemerkte: kein Chip leuchtet, und der
@@ -3521,14 +3287,8 @@
       if (button.dataset.load != null) {
         var entry = favorites[Number(button.dataset.load)];
         if (!entry) return;
-        // Zuletzt benutzt zuerst: der angetippte Eintrag rueckt nach vorn,
-        // genau wie ein frisch gemerkter. So steht das Aktive verlaesslich
-        // an erster Stelle — vorher stimmte das nur direkt nach dem Merken
-        // und brach beim ersten Antippen eines aelteren Eintrags.
-        //
-        // Absichtlich nur hier und beim Merken, nicht in render(): wer per
-        // Stufen-Stepper zufaellig in eine gemerkte Stufe laeuft, hat die
-        // Liste nicht angefasst, und dann soll sie sich auch nicht bewegen.
+        // Zuletzt benutzt zuerst. Nur hier und beim Merken, nicht in
+        // render(): Wer nur die Stufe aendert, soll die Liste nicht bewegen.
         moveFavoriteToFront(Number(button.dataset.load));
         state.building = entry.id;
         state.level = entry.level;
@@ -3644,10 +3404,8 @@
   }
 
   /**
-   * Text in die Zwischenablage legen und am Knopf sagen, was daraus wurde.
-   * `source` ist der Kasten, dessen Inhalt gemeint ist: Laesst der Browser
-   * gar kein Kopieren zu, wird er markiert, und der Knopf sagt, dass es noch
-   * nicht getan ist — "Kopiert" steht nur da, wenn es stimmt.
+   * Text in die Zwischenablage legen und am Knopf sagen, ob es geklappt hat.
+   * Geht es gar nicht, wird `source` markiert, der Kasten mit dem Text.
    */
   function copyToClipboard(button, text, source) {
     if (!text) return;
@@ -3826,12 +3584,7 @@
       : "Noch knapper, und keiner fördert mehr mit.");
   }
 
-  /*
-   * Egg 5 — Suchwoerter.
-   * Ein paar Begriffe, die kein Bauwerk treffen, bekommen in der Suche eine
-   * eigene Antwort statt "Kein Bauwerk gefunden." Greift nur, wenn es
-   * wirklich keinen Treffer gibt.
-   */
+  /* Egg 5 — Suchwoerter mit eigener Antwort, wenn es keinen Treffer gibt. */
   var SEARCH_EGGS = {
     osterei: "Kein Bauwerk, aber ein Ei. Gut gesucht!",
     ostereier: "Kein Bauwerk, aber ein Ei. Gut gesucht!",
@@ -3869,11 +3622,9 @@
   }
 
   /**
-   * Die Liste hat zwei Stellungen. Gewoehnlich wechselt sie die Welt. Wer
-   * bei der ersten Wahl danebengetippt hat, haengt seinen Stand sonst an die
-   * falsche Welt — "Umbenennen" gibt ihn der richtigen. Zur Wahl stehen dann
-   * nur Welten, die noch nichts gespeichert haben; zwei Staende zu
-   * verschmelzen, hiesse einen davon wegzuwerfen.
+   * Die Liste wechselt die Welt oder gibt den Stand einer anderen
+   * ("Umbenennen", nach einer falschen ersten Wahl). Dann stehen nur leere
+   * Welten zur Wahl; zwei Staende verschmelzen hiesse einen wegwerfen.
    */
   var renamingWorld = false;
 
@@ -3931,11 +3682,9 @@
   }
 
   /**
-   * Die erste Wahl benennt nur, was schon da ist — die Daten bleiben, wo
-   * sie sind. Jeder spaetere Wechsel laedt die Seite neu: der Start liest
-   * dann alles aus den Schluesseln der neuen Welt und prueft es wie immer.
-   * Den ganzen Zustand im laufenden Betrieb auszutauschen, waere mehr Code
-   * an mehr Stellen, die sich irren koennen.
+   * Die erste Wahl benennt nur, was schon da ist. Jeder spaetere Wechsel
+   * laedt die Seite neu, damit der Start alles aus den neuen Schluesseln
+   * liest und prueft.
    */
   function chooseWorld(id) {
     var dialog = $("worlds");
@@ -3981,12 +3730,9 @@
   }
 
   /**
-   * Den Stand der offenen Welt einer anderen, noch leeren Welt geben.
-   *
-   * Die erste Welt liegt unter den alten Schluesseln; fuer sie aendert sich
-   * nur der Name in `cipher:world`. Jede andere zieht mit ihren Schluesseln
-   * um: erst kopieren, dann die Wahl umstellen, dann das Alte loeschen — so
-   * ist in keinem Moment ein Stand nur noch halb da.
+   * Den Stand der offenen Welt einer noch leeren geben. Bei der ersten Welt
+   * aendert sich nur der Name; jede andere zieht um: erst kopieren, dann
+   * umstellen, dann loeschen, damit nie nur ein halber Stand da ist.
    */
   function renameWorld(id) {
     if (!world || !world.active || !worldById[id] || id === world.active || worldInUse(id)) return;
@@ -4047,9 +3793,7 @@
   // --------------------------------------------------------------------- Menue
 
   /**
-   * Das Menue haelt, was man einmal einstellt: Name, Darstellung, Kuerzel.
-   * Dasselbe Blatt wie die Weltenauswahl; `focus` sagt, wohin der Fokus
-   * beim Oeffnen geht — der Hinweis im Foerderchat schickt ihn gleich ins
+   * Das Menue oeffnen. `focus` sagt, wohin der Fokus geht, etwa ins
    * Namensfeld.
    */
   /** Wohin der Fokus nach dem Schliessen zurueckkehrt. */
@@ -4106,11 +3850,9 @@
   }
 
   /**
-   * Bauwerk und Stufe aus einem Link uebernehmen: /#lg=The_Arc&stufe=80.
-   * So verlinken die Bauwerksseiten (arche.html, …) jede Stufe in den
-   * Rechner. Hinter dem "#", damit Suchmaschinen keine zweite Adresse des
-   * Rechners sehen; danach verschwindet der Anhang aus der Adresse, sonst
-   * stellte jedes Neuladen die Stufe wieder zurueck.
+   * Bauwerk und Stufe aus einem Link uebernehmen: /#lg=The_Arc&stufe=80
+   * (Bauwerksseiten). Danach verschwindet der Anhang, sonst stellte jedes
+   * Neuladen die Stufe zurueck.
    */
   function applyLink() {
     var match = /^#lg=([^&]+)&stufe=(\d{1,4})$/.exec(window.location.hash);
