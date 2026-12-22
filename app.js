@@ -1226,6 +1226,71 @@
    */
   var SHEET_QUERY = "(max-width: 640px)";
 
+  /*
+   * Die Zurueck-Geste fuer Welten und Menue, wie bei der Bauwerksauswahl:
+   * Beim Oeffnen kommt ein eigener Eintrag in den Verlauf, "zurueck" schliesst
+   * dann das Blatt. Android schliesst ein <dialog> dabei von selbst, das
+   * iPhone verliesse sonst die Seite.
+   */
+  /** Das offene Blatt, dessen Eintrag im Verlauf obenauf liegt. */
+  var sheetInHistory = null;
+  /** Eigene Schritte zurueck, deren popstate noch aussteht. */
+  var steppingBack = 0;
+  /** Was nach dem eigenen Schritt zurueck passieren soll. */
+  var afterStepBack = null;
+
+  function pushSheet(dialog) {
+    try {
+      window.history.pushState({ cipherPicker: true }, "");
+      sheetInHistory = dialog;
+    } catch (error) { sheetInHistory = null; }
+  }
+
+  /** Den eigenen Eintrag wieder abraeumen, wenn das Blatt anders zuging. */
+  function popSheet(dialog) {
+    if (sheetInHistory !== dialog) return;
+    sheetInHistory = null;
+    stepBack();
+  }
+
+  function stepBack() {
+    steppingBack += 1;
+    window.history.back();
+  }
+
+  /**
+   * Aus einem offenen Blatt heraus neu laden. Erst faellt der eigene Eintrag
+   * weg, sonst fuehrte das naechste "zurueck" auf dieselbe Seite.
+   */
+  function reloadFromSheet() {
+    if (!sheetInHistory) { window.location.reload(); return; }
+    sheetInHistory = null;
+    afterStepBack = function () { window.location.reload(); };
+    stepBack();
+  }
+
+  window.addEventListener("popstate", function (event) {
+    if (steppingBack > 0) {
+      // Selbst ausgeloest: darauf soll kein Blatt zugehen, auch keins, das
+      // in der Zwischenzeit schon wieder geoeffnet wurde.
+      steppingBack -= 1;
+      event.stopImmediatePropagation();
+      var next = afterStepBack;
+      afterStepBack = null;
+      if (next) { next(); return; }
+      // Kam das naechste Blatt dem Schritt zurueck zuvor, ist auch dessen
+      // Eintrag schon abgeraeumt. Dann bekommt es einen neuen.
+      if ((sheetInHistory || picker.historyPushed) && !(window.history.state && window.history.state.cipherPicker)) {
+        window.history.pushState({ cipherPicker: true }, "");
+      }
+      return;
+    }
+    if (!sheetInHistory) return;
+    var dialog = sheetInHistory;
+    sheetInHistory = null;
+    dialog.close();
+  });
+
   /** DOM-id je Bauwerk. Die Bauwerk-ids enthalten Punkte und Apostrophe. */
   var PICK_DOM_ID = {};
   DATA.buildings.forEach(function (building, index) { PICK_DOM_ID[building.id] = "pk-" + index; });
@@ -1413,7 +1478,7 @@
     // sonst braeuchte das naechste "zurueck" zwei Anlaeufe.
     if (picker.historyPushed) {
       picker.historyPushed = false;
-      window.history.back();
+      stepBack();
     }
   }
 
@@ -3795,6 +3860,7 @@
     renderWorlds();
     document.documentElement.classList.add("picker-open");
     dialog.showModal();
+    pushSheet(dialog);
     $("worldPick").setAttribute("aria-expanded", "true");
     focusWorldList();
   }
@@ -3808,6 +3874,7 @@
   }
 
   function onWorldsClosed() {
+    popSheet($("worlds"));
     document.documentElement.classList.remove("picker-open");
     $("worldPick").setAttribute("aria-expanded", "false");
     $("worldPick").focus({ preventScroll: true });
@@ -3843,7 +3910,7 @@
     }
     persistState();
     write(WORLD_KEY, { home: world.home, active: id });
-    window.location.reload();
+    reloadFromSheet();
   }
 
   /**
@@ -3856,7 +3923,7 @@
     var from = worldById[world.active].name;
     persistState();
     write(WORLD_KEY, { home: world.home, active: null });
-    if (awayFromHome) { window.location.reload(); return; }
+    if (awayFromHome) { reloadFromSheet(); return; }
     world = { home: world.home, active: null };
     renderWorldPick();
     $("worlds").close();
@@ -3899,7 +3966,7 @@
     }
     write(WORLD_KEY, { home: world.home, active: id });
     moved.forEach(remove);
-    window.location.reload();
+    reloadFromSheet();
   }
 
   function bindWorlds() {
@@ -3947,6 +4014,7 @@
     // dahinter.
     watchPickerViewport(true, dialog);
     dialog.showModal();
+    pushSheet(dialog);
     $("settingsPick").setAttribute("aria-expanded", "true");
     settingsReturn = returnTo || $("settingsPick");
     (focus || $("settingsClose")).focus({ preventScroll: true });
@@ -3961,6 +4029,7 @@
     });
     $("settingsClose").addEventListener("click", function () { dialog.close(); });
     dialog.addEventListener("close", function () {
+      popSheet(dialog);
       document.documentElement.classList.remove("picker-open");
       watchPickerViewport(false);
       opener.setAttribute("aria-expanded", "false");

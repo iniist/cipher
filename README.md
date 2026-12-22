@@ -49,7 +49,8 @@ Eine bebilderte Vorstellung aller Funktionen steht unter
   Bauwerkstabellen verstellt sie nicht), und eigener Stand für jede der
   **24 deutschen Welten**.
 - Stufe wahlweise als aktuelle oder als geförderte Stufe lesbar.
-- Sieben Darstellungen inklusive Kontrastmodus, vollständig per Tastatur und
+- Sieben Darstellungen inklusive Kontrastmodus, Schrift überall mit mindestens
+  4,5:1 Kontrast (`test/e2e/kontrast.spec.js`), vollständig per Tastatur und
   Screenreader bedienbar, eigenes Layout für Telefone im Querformat.
 - Als App installierbar (Web-App-Manifest; bewusst ohne Service Worker, damit
   niemand auf einem alten Datensatz hängen bleibt).
