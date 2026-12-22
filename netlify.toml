@@ -123,6 +123,19 @@
   status = 200
   force = true
 
+# ------------------------------------------------------ Entfernte Seiten
+
+# Der Arche-Sniper ist eingestellt; alte Lesezeichen landen beim Rechner.
+[[redirects]]
+  from = "/snipen"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/snipen.html"
+  to = "/"
+  status = 301
+
 # --------------------------------------- Auslieferung: was nicht mit muss
 
 # Testdateien und Werkzeuge gehören nicht auf die Website.
