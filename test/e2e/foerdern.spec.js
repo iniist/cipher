@@ -59,7 +59,7 @@ test("das Beispiel mit fuenf Plaetzen stimmt mit dem Rechner ueberein", async ({
   await page.goto("/foerdern");
   const total = COSTS.costs.Atomium[59];
   const rewards = Calc.rewardsFromCost(total, 60, false);
-  const plan = Calc.buildPlan({ total, rewards, p1: rewards[0], factor: 190, enabled: rewards.map(() => true) });
+  const plan = Calc.buildPlan({ total, rewards, factor: 190, enabled: rewards.map(() => true) });
   const rows = await page.locator("#beispielPlan tbody tr").evaluateAll((all) =>
     all.map((tr) => Array.from(tr.children, (cell) => cell.textContent)));
   expect(rows).toEqual(plan.rows.map((row) =>
@@ -71,7 +71,7 @@ test("das Beispiel mit fuenf Plaetzen stimmt mit dem Rechner ueberein", async ({
 });
 
 test("das Beispiel mit Ben geht auf", () => {
-  const plan = Calc.buildPlan({ total: 1000, rewards: [200, 0, 0, 0, 0], p1: 200, factor: 190, enabled: [true, false, false, false, false] });
+  const plan = Calc.buildPlan({ total: 1000, rewards: [200, 0, 0, 0, 0], factor: 190, enabled: [true, false, false, false, false] });
   expect([plan.rows[0].secure, plan.rows[0].contribution, plan.ownShare]).toEqual([240, 380, 620]);
 });
 

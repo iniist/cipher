@@ -204,8 +204,7 @@ const CHECKS = {
     175: [43519, 2455], 200: [80681, 2880]
   },
   // Aus dem Graldron-Rechner, oberhalb des Wikis. Die gekrümmte Kurve lag
-  // an allen fünfzehn Stufen höchstens 5 FP daneben, also innerhalb des
-  // Sicherheitsabschlags (Calc.p1Slack).
+  // an allen fünfzehn Stufen höchstens 5 FP daneben, also eine Rundungsstufe.
   Observatory: { 130: [12583, 1500], 150: [20619, 1785], 175: [38226, 2145], 207: [84240, 2625] },
   Star_Gazer: { 130: [24198, 2895], 150: [39651, 3440], 175: [73511, 4140], 200: [136284, 4860] },
   Cape_Canaveral: { 150: [27915, 2550], 175: [51752, 3065], 200: [95944, 3600] },
@@ -267,8 +266,9 @@ const CHECKS = {
 const API = 'https://forgeofempires.fandom.com/api.php';
 const GROWTH = 1.025, MAXLVL = 200, DEF_EXP = 1.206;
 /* Feste Kruemmung der P1-Kurve fuer alle Zeitalter: C * l^e * exp(K * ln(l/100)^2).
-   Begruendung und Messung: CURVATURE in calc.js — beide muessen bitgleich
-   rechnen, sonst passen Datensatz und App nicht zusammen. */
+   Eine reine Potenzkurve lag oberhalb der Wiki-Werte zu hoch. Gemessen an 49
+   abgelesenen Stufen, jede einzeln ausgeblendet: ohne Kruemmung 14 daneben
+   (bis 10 FP), mit -0,002 noch 6 um je 5 FP. */
 const CURVATURE = -0.002, PIVOT_LOG = Math.log(100);
 const bend = l => { const d = Math.log(l) - PIVOT_LOG; return CURVATURE * d * d; };
 const curveAt = (fit, l) => fit.C * Math.pow(l, fit.e) * Math.exp(bend(l));

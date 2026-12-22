@@ -37,8 +37,7 @@ test("jedes Bauwerk ist vollstaendig beschrieben", () => {
     if (building.base != null) assert.ok(building.base > 0, `${where}: base muss positiv sein`);
 
     // Die Tabelle der Stufen 1-10 darf fehlen: stammt der Basiswert aus im
-    // Spiel abgelesenen Stufen ab 11, steht sie nirgends, und totalCost
-    // rechnet unten ersatzweise mit der Formel weiter. Ist sie da, muss sie
+    // Spiel abgelesenen Stufen ab 11, steht sie nirgends. Ist sie da, muss sie
     // vollstaendig und plausibel sein — und ohne Basiswert ergibt sie keinen
     // Sinn, weil ab Stufe 11 dann nichts folgt.
     if (building.costs != null) {

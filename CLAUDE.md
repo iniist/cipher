@@ -27,9 +27,6 @@ kann und wie es rechnet, steht in der README.
 - `calc.js` rechnet, ohne DOM und Speicher. `app.js` ist die Oberfläche.
 - `kosten.js`, `data.js` und die Bauwerksseiten (`arche.html` …) sind erzeugt,
   nie von Hand ändern.
-- In `calc.js` ist die alte Schätzung (`totalCost`, `p1Reward`, `fitCurve`,
-  `p1Slack` …) ungenutzt; nur `test/schaetzung.test.js` prüft sie noch. Die App
-  rechnet mit `rewardsFromCost`, neue Tests auch.
 - Kommentare in JS und CSS ohne Umlaute (ae, oe, ue), sichtbare Texte mit.
 
 ## Fallen

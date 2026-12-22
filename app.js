@@ -1897,7 +1897,6 @@
     var options = {
       total: total.value,
       rewards: rewards,
-      p1: rewards[0],
       factor: currentFactor(),
       factors: state.slotFactors,
       payments: state.slotPays.map(function (pay, index) { return pay != null ? pay : agreed[index]; }),

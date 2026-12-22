@@ -21,86 +21,8 @@
   /** Anzahl der Maezen-Plaetze. */
   var SLOTS = 5;
 
-  /** Wachstum der Gesamtkosten je Stufe oberhalb von Stufe 10. */
-  var GROWTH = 1.025;
-
-  /** Toleranz gegen Gleitkomma-Rauschen vor dem Aufrunden. */
+  /** Toleranz gegen Gleitkomma-Rauschen beim Runden. */
   var EPSILON = 1e-7;
-
-  /**
-   * Die P1-Kurve eines Zeitalters folgt C * Stufe^e * exp(K * ln(Stufe/100)^2).
-   * Diese Grenzen fuer den Exponenten stammen aus tools/import.html, das
-   * denselben Fit auf die Wiki-Werte legt; der Vorgabewert gilt, wenn zu
-   * wenige Stuetzpunkte da sind, um ihn auszurechnen.
-   */
-  var DEFAULT_EXPONENT = 1.206;
-  var EXPONENT_MIN = 1.18;
-  var EXPONENT_MAX = 1.2305;
-  var EXPONENT_STEP = 0.0005;
-
-  /**
-   * Kruemmung der P1-Kurve, fuer alle Zeitalter gleich.
-   *
-   * Eine reine Potenzkurve C * Stufe^e ist oben zu steil: Sie traf die
-   * Wiki-Werte, lag aber oberhalb davon immer weiter zu hoch — Saturn VI
-   * Tor PEGASUS auf Stufe 189 um 20 FP (Spiel und Graldron-Rechner: 5210,
-   * Kurve: 5230). Der Faktor exp(K * ln(Stufe/100)^2) biegt die Kurve
-   * leicht nach unten; e bleibt dabei die Steigung um Stufe 100 und damit
-   * im gewohnten Bereich.
-   *
-   * Der Wert ist gemessen, nicht geschaetzt: Er ist fuer alle Zeitalter
-   * gemeinsam bestimmt, weil die meisten zu wenige hohe Stufen kennen, um
-   * ihre Kruemmung selbst zu zeigen. Gemessen an 49 abgelesenen Stufen
-   * oberhalb des Wikis (Spiel und Graldron-Rechner), jede einzeln
-   * ausgeblendet und vorhergesagt: die reine Potenzkurve verfehlte 14 um
-   * bis zu 10 FP, mit -0,002 sind es 6 um je 5 FP. Zwischen -0,00175 und
-   * -0,00225 ist das Ergebnis gleich gut, darueber und darunter schlechter.
-   * Der Ausblendtest ueber die Wiki-Werte verfehlt 40 statt 150 Stufen um
-   * mehr als 5 FP. Neue Ablesungen sollten den Wert pruefen, siehe
-   * test/calc.test.js. Derselbe Wert steht in tools/import.html.
-   */
-  var CURVATURE = -0.002;
-  var PIVOT_LOG = Math.log(100);
-
-  /** Der Kruemmungsanteil der Kurve, in ln(P1) gerechnet. */
-  function bend(level) {
-    var distance = Math.log(level) - PIVOT_LOG;
-    return CURVATURE * distance * distance;
-  }
-
-  /**
-   * Den Wert einer gefitteten Kurve an einer Stufe ausrechnen, ungerundet.
-   * @param {{factor: number, exponent: number}} fit
-   * @param {number} level
-   * @returns {number}
-   */
-  function curveValue(fit, level) {
-    return fit.factor * Math.pow(level, fit.exponent) * Math.exp(bend(level));
-  }
-
-  /**
-   * Kaufmaennisch auf ein Vielfaches von 5 runden.
-   * Belohnungen im Spiel sind immer durch 5 teilbar.
-   * @param {number} value
-   * @returns {number}
-   */
-  function roundTo5(value) {
-    return 5 * Math.floor(value / 5 + 0.5);
-  }
-
-  /**
-   * Die Belohnungen aller fuenf Plaetze aus der P1-Belohnung ableiten.
-   * P2 ist P1/2, P3 ist P2/3, P4 ist P3/4, P5 ist P4/5 — jeweils auf 5 gerundet.
-   * @param {number} p1 Belohnung fuer Platz 1
-   * @returns {number[]} Belohnungen P1..P5
-   */
-  function rewardChain(p1) {
-    var rewards = [p1];
-    for (var slot = 2; slot <= SLOTS; slot++) {
-      rewards.push(roundTo5(rewards[slot - 2] / slot));
-    }
-    return rewards;
-  }
 
   // ------------------------------------------------- Prestige (ab 5.11.2026)
 
@@ -249,379 +171,6 @@
   }
 
   /**
-   * Gesamtkosten einer Stufe bestimmen.
-   *
-   * Reihenfolge der Quellen:
-   *   1. "manual"    Ein Wert, den die Nutzerin aus dem Spiel eingetragen hat.
-   *   2. "table"     Stufen 1-10 stehen direkt im Wiki.
-   *   3. "formula"   Ab Stufe 11 gilt A * 1,025^Stufe.
-   *   4. "derived"   Ohne Basiswert: aus dem hoechsten eigenen Eintrag hochgerechnet.
-   *
-   * @param {object} building Eintrag aus CIPHER_DATA.buildings
-   * @param {number} level Stufe (1-basiert)
-   * @param {Object<string, number>} overrides Eigene Eintraege, Schluessel "id:level"
-   * @returns {{value: number|null, source: string|null, from?: number}}
-   */
-  function totalCost(building, level, overrides) {
-    overrides = overrides || {};
-    var key = building.id + ":" + level;
-
-    if (overrides[key] > 0) return { value: overrides[key], source: "manual" };
-
-    if (building.base != null) {
-      if (level <= 10 && building.costs) {
-        return { value: building.costs[level - 1], source: "table" };
-      }
-      return {
-        value: Math.ceil(building.base * Math.pow(GROWTH, level) - EPSILON),
-        source: "formula"
-      };
-    }
-
-    // Kein Basiswert im Datensatz: aus dem hoechsten eigenen Eintrag ab Stufe 11
-    // hochrechnen. Die Kostenkurve ist rein exponentiell, ein Stuetzpunkt reicht.
-    var anchor = highestOverride(building.id, overrides);
-    if (anchor && level >= 11) {
-      var base = anchor.value / Math.pow(GROWTH, anchor.level);
-      return {
-        value: Math.ceil(base * Math.pow(GROWTH, level) - EPSILON),
-        source: "derived",
-        from: anchor.level
-      };
-    }
-
-    return { value: null, source: null };
-  }
-
-  /**
-   * Den eigenen Eintrag mit der hoechsten Stufe (>= 11) fuer ein Bauwerk finden.
-   * @param {string} buildingId
-   * @param {Object<string, number>} overrides
-   * @returns {{level: number, value: number}|null}
-   */
-  function highestOverride(buildingId, overrides) {
-    var best = null;
-    for (var key in overrides) {
-      if (!Object.prototype.hasOwnProperty.call(overrides, key)) continue;
-      var split = key.lastIndexOf(":");
-      if (split < 0 || key.slice(0, split) !== buildingId) continue;
-      var level = Number(key.slice(split + 1));
-      if (!(level >= 11)) continue;
-      if (!best || level > best.level) best = { level: level, value: overrides[key] };
-    }
-    return best;
-  }
-
-  /** Median einer nicht leeren Zahlenliste. */
-  function median(values) {
-    var sorted = values.slice().sort(function (a, b) { return a - b; });
-    var middle = sorted.length >> 1;
-    return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
-  }
-
-  /**
-   * Aus den echten Werten einer Kurve die Funktion C * Stufe^e (mal der
-   * festen Kruemmung, siehe CURVATURE) bestimmen, die moeglichst viele
-   * davon auf den Punkt trifft — alle, wenn
-   * es eine solche Kurve gibt (siehe exactFit).
-   *
-   * Dieselbe Rechnung steht in tools/import.html, das damit die Luecken im
-   * Datensatz fuellt. Hier wird sie gebraucht, weil der Datensatz nur so
-   * weit reicht, wie das Wiki Stufen kennt — wer sein Bauwerk darueber
-   * hinaus gezogen hat, bekaeme sonst gar keine Zahl. Die Werte ab Stufe 30
-   * beschreiben die Kurve am besten; erst wenn zu wenige davon da sind,
-   * kommen die niedrigen dazu.
-   *
-   * @param {object} curve Eintrag aus CIPHER_DATA.curves
-   * @returns {{factor: number, exponent: number}|null}
-   */
-  function fitCurve(curve) {
-    return fitPoints(curvePoints(curve));
-  }
-
-  /**
-   * Die echten Werte einer Kurve als Stuetzpunkte [Stufe, Belohnung].
-   * Echt heisst: aus dem Wiki ("w"). Geschaetzte Werte stammen selbst aus
-   * dem Fit, sie koennten ihn nicht pruefen.
-   * @param {object} curve
-   * @returns {Array<number[]>}
-   */
-  function curvePoints(curve) {
-    var points = [];
-    for (var i = 0; i < curve.p1.length; i++) {
-      if (curve.source[i] === "w" && curve.p1[i] > 0) points.push([i + 1, curve.p1[i]]);
-    }
-    return points;
-  }
-
-  /**
-   * Der eigentliche Fit ueber eine Liste von Stuetzpunkten.
-   * @param {Array<number[]>} points
-   * @returns {{factor: number, exponent: number}|null}
-   */
-  function fitPoints(points) {
-    var use = points.filter(function (point) { return point[0] >= 30; });
-    if (use.length < 5) use = points.filter(function (point) { return point[0] >= 11; });
-    if (!use.length) return null;
-
-    function factorFor(exponent) {
-      return median(use.map(function (point) {
-        return point[1] / (Math.pow(point[0], exponent) * Math.exp(bend(point[0])));
-      }));
-    }
-
-    /** Wie viele Stuetzpunkte dieser Exponent verfehlt. */
-    function misses(exponent, factor) {
-      var fit = { factor: factor, exponent: exponent };
-      return use.filter(function (point) {
-        return roundTo5(curveValue(fit, point[0])) !== point[1];
-      }).length;
-    }
-
-    var best = { exponent: DEFAULT_EXPONENT, factor: factorFor(DEFAULT_EXPONENT) };
-    if (use.length < 3) return best;
-
-    best.miss = misses(best.exponent, best.factor);
-    best.distance = 0;
-    for (var e = EXPONENT_MIN; e <= EXPONENT_MAX; e += EXPONENT_STEP) {
-      var exponent = Number(e.toFixed(4));
-      var factor = factorFor(exponent);
-      var miss = misses(exponent, factor);
-      var distance = Math.abs(exponent - DEFAULT_EXPONENT);
-      // Bei gleich vielen Fehlern gewinnt der Exponent, der dem ueblichen
-      // naeher liegt — sonst wackelt die Kurve mit jedem neuen Wert.
-      if (miss < best.miss || (miss === best.miss && distance < best.distance)) {
-        best = { exponent: exponent, factor: factor, miss: miss, distance: distance };
-      }
-    }
-    if (best.miss === 0) return best;
-    return exactFit(use) || best;
-  }
-
-  /**
-   * Die Kurve suchen, die jeden Stuetzpunkt trifft, wo das Raster keine hat.
-   *
-   * Das Raster oben geht in Schritten von 0,0005 und nimmt den Median als
-   * Faktor. Liegen die Stuetzpunkte weit auseinander — etwa ein paar im
-   * Spiel abgelesene Stufen zwischen 40 und 212 —, ist der Bereich, der alle
-   * trifft, oft schmaler als ein Rasterschritt, und das Raster greift an ihm
-   * vorbei. Hier wird er direkt gesucht.
-   *
-   * Ein Punkt [l, v] wird getroffen, wenn v - 2,5 <= C * l^e * B(l) < v + 2,5
-   * ist, mit B der festen Kruemmung; logarithmisch also
-   * ln(v - 2,5) - e ln l - ln B(l) <= ln C < ln(v + 2,5) - e ln l - ln B(l).
-   * Der Spielraum fuer ln C, kleinste Obergrenze minus groesste Untergrenze,
-   * ist als Minimum minus Maximum linearer Funktionen in e konkav — eine
-   * Ternaersuche findet sein Maximum. Ist er dort positiv, gibt es die
-   * Kurve, und genommen wird die mit dem groessten Abstand zu allen
-   * Rundungsgrenzen: Exponent am Maximum, ln C in der Mitte des Spielraums.
-   *
-   * Greift nur, wenn das Raster Punkte verfehlt. Trifft es alle, bleibt es
-   * bei seinem Ergebnis nahe am ueblichen Exponenten; eine andere Kurve aus
-   * dem gleichwertigen Bereich wuerde die Schaetzungen nur grundlos
-   * verschieben. Dieselbe Rechnung steht in tools/import.html.
-   *
-   * @param {Array<number[]>} use Stuetzpunkte [Stufe, Belohnung]
-   * @returns {{factor: number, exponent: number, miss: number, distance: number}|null}
-   */
-  function exactFit(use) {
-    function room(exponent) {
-      var low = -Infinity;
-      var high = Infinity;
-      for (var i = 0; i < use.length; i++) {
-        var shift = exponent * Math.log(use[i][0]) + bend(use[i][0]);
-        low = Math.max(low, Math.log(use[i][1] - 2.5) - shift);
-        high = Math.min(high, Math.log(use[i][1] + 2.5) - shift);
-      }
-      return { low: low, high: high };
-    }
-
-    var from = EXPONENT_MIN;
-    var to = EXPONENT_MAX;
-    for (var step = 0; step < 200; step++) {
-      var left = from + (to - from) / 3;
-      var right = to - (to - from) / 3;
-      var a = room(left);
-      var b = room(right);
-      if (a.high - a.low < b.high - b.low) from = left;
-      else to = right;
-    }
-
-    var exponent = (from + to) / 2;
-    var bounds = room(exponent);
-    if (!(bounds.low < bounds.high)) return null;
-
-    var factor = Math.exp((bounds.low + bounds.high) / 2);
-    var fit = { factor: factor, exponent: exponent };
-    for (var i = 0; i < use.length; i++) {
-      if (roundTo5(curveValue(fit, use[i][0])) !== use[i][1]) return null;
-    }
-    return { exponent: exponent, factor: factor, miss: 0, distance: Math.abs(exponent - DEFAULT_EXPONENT) };
-  }
-
-  /**
-   * Der zuletzt berechnete Fit je Zeitalter.
-   *
-   * Der Fit kostet einen Durchlauf ueber gut hundert Exponenten und aendert
-   * sich nie, solange der Datensatz derselbe ist. Der Vergleich auf das
-   * Kurvenobjekt haelt den Zwischenspeicher ehrlich, wenn ein Test einen
-   * eigenen Datensatz unterschiebt.
-   */
-  var fits = {};
-
-  function curveFit(name, curve) {
-    var cached = fits[name];
-    if (cached && cached.curve === curve) return cached.fit;
-    var fit = fitCurve(curve);
-    fits[name] = { curve: curve, fit: fit };
-    return fit;
-  }
-
-  /**
-   * Ausblendtest: Wie gut trifft die Kurve Stufen, die sie nicht kennt?
-   *
-   * Es wird jeweils nur der untere Teil der echten Werte gefittet und der
-   * Rest vorhergesagt — genau die Lage, in der p1Reward oberhalb des
-   * Datensatzes steckt. Die Schnitte liegen bei diesen Anteilen der
-   * hoechsten belegten Stufe.
-   */
-  var RELIABILITY_CUTS = [0.5, 0.65, 0.8];
-
-  /** Mit weniger Stuetzpunkten unterhalb des Schnitts taugt der Fit nichts. */
-  var RELIABILITY_MIN_FIT = 20;
-
-  /** Unter so vielen echten Werten laesst sich nichts sinnvoll ausblenden. */
-  var RELIABILITY_MIN_POINTS = 40;
-
-  /**
-   * Was noch als Treffer gilt. Belohnungen sind auf 5 gerundet; eine
-   * Abweichung von genau einer Rundungsstufe ist kein Irrtum der Kurve,
-   * sondern das Rauschen des Rundens.
-   */
-  var RELIABILITY_TOLERANCE = 5;
-
-  /**
-   * Den Ausblendtest auf einer Kurve durchfuehren.
-   * @param {object} curve Eintrag aus CIPHER_DATA.curves
-   * @returns {{samples: number, misses: number, worst: number}|null}
-   *   null heisst: zu wenige echte Werte, die Kurve laesst sich nicht pruefen.
-   */
-  function measureReliability(curve) {
-    var points = curvePoints(curve);
-    if (points.length < RELIABILITY_MIN_POINTS) return null;
-
-    var top = points[points.length - 1][0];
-    var samples = 0;
-    var misses = 0;
-    var worst = 0;
-
-    RELIABILITY_CUTS.forEach(function (share) {
-      var cut = Math.round(top * share);
-      var known = points.filter(function (point) { return point[0] <= cut; });
-      if (known.length < RELIABILITY_MIN_FIT) return;
-
-      var fit = fitPoints(known);
-      if (!fit) return;
-
-      points.forEach(function (point) {
-        if (point[0] <= cut) return;
-        samples++;
-        var off = Math.abs(roundTo5(curveValue(fit, point[0])) - point[1]);
-        if (off > worst) worst = off;
-        if (off > RELIABILITY_TOLERANCE) misses++;
-      });
-    });
-
-    return samples ? { samples: samples, misses: misses, worst: worst } : null;
-  }
-
-  /**
-   * Das zuletzt gemessene Ergebnis je Zeitalter.
-   *
-   * Der Ausblendtest legt mehrere Fits an und ist damit ein Vielfaches
-   * teurer als curveFit — gerechnet wird er darum einmal. Der Vergleich
-   * auf das Kurvenobjekt haelt den Zwischenspeicher ehrlich, wenn ein Test
-   * einen eigenen Datensatz unterschiebt.
-   */
-  var reliabilities = {};
-
-  function curveReliability(name, curve) {
-    var cached = reliabilities[name];
-    if (cached && cached.curve === curve) return cached.result;
-    var result = measureReliability(curve);
-    reliabilities[name] = { curve: curve, result: result };
-    return result;
-  }
-
-  /** Herkunftszeichen im Datensatz in sprechende Namen uebersetzen. */
-  var SOURCE_NAMES = { w: "table", e: "derived", x: "conflict" };
-
-  /**
-   * P1-Belohnung einer Stufe bestimmen.
-   * @param {object} building Eintrag aus CIPHER_DATA.buildings
-   * @param {number} level Stufe (1-basiert)
-   * @param {object} curves CIPHER_DATA.curves
-   * @param {Object<string, number>} overrides Eigene Eintraege, Schluessel "id:level"
-   * @returns {{value: number|null, source: string|null}}
-   */
-  function p1Reward(building, level, curves, overrides) {
-    overrides = overrides || {};
-    var key = building.id + ":" + level;
-
-    if (overrides[key] > 0) return { value: overrides[key], source: "manual" };
-    if (!building.curve) return { value: null, source: null };
-
-    var curve = curves[building.curve];
-    if (!curve) return { value: null, source: null };
-
-    var value = curve.p1[level - 1];
-    // "w" = Wiki, "e" = geschaetzt, "x" = widerspruechlich
-    if (value != null) return { value: value, source: SOURCE_NAMES[curve.source[level - 1]] || null };
-
-    // Jenseits der gespeicherten Stufen: die Kurve des Zeitalters weiterrechnen.
-    var fit = curveFit(building.curve, curve);
-    if (!fit) return { value: null, source: null };
-    return { value: roundTo5(curveValue(fit, level)), source: "derived" };
-  }
-
-  /**
-   * Um wie viel FP ein geschaetztes P1 hoechstens zu hoch liegen kann, je
-   * nach Abstand zur naechsten gesicherten Stufe ("w") desselben Zeitalters.
-   *
-   * Gemessen, nicht geschaetzt: In jedem Zeitalter wurde die Kurve nur auf
-   * die gesicherten Stufen bis zu einem Schnitt gelegt und gegen die
-   * gesicherten Stufen darueber geprueft — ueber 10000 Proben. Zu hoch lag
-   * sie in 99 von 100 Faellen hoechstens um:
-   *
-   *   Abstand bis 25 Stufen      5 FP
-   *   Abstand 26 bis 100        10 FP
-   *   Abstand 101 bis 150       25 FP
-   *   Abstand darueber          35 FP
-   *
-   * Ein zu hohes P1 ist die gefaehrliche Richtung: Die Absicherung faellt
-   * dann zu klein aus, und ein Platz bleibt ueberbietbar. Frueher galten
-   * ueberall 5 FP — auf Stufe 151 des Saturn-VI-Tors lag die damalige
-   * Kurve aber 10 FP, beim Horizontriss-Siphon bis 65 FP zu hoch.
-   */
-  var SLACK_STEPS = [[25, 5], [100, 10], [150, 25], [Infinity, 35]];
-
-  /**
-   * @param {object} curve Eintrag aus CIPHER_DATA.curves
-   * @param {number} level Stufe (1-basiert)
-   * @returns {number} Zuschlag in FP, mindestens 5
-   */
-  function p1Slack(curve, level) {
-    var nearest = Infinity;
-    for (var i = 0; i < curve.source.length; i++) {
-      if (curve.source[i] === "w") nearest = Math.min(nearest, Math.abs(i + 1 - level));
-    }
-    for (var step = 0; step < SLACK_STEPS.length; step++) {
-      if (nearest <= SLACK_STEPS[step][0]) return SLACK_STEPS[step][1];
-    }
-    return SLACK_STEPS[SLACK_STEPS.length - 1][1];
-  }
-
-  /**
    * Plaetze markieren, die einen Platz ueber sich ueberholen: kleinere
    * Belohnung, aber hoehere Einzahlung. Das entsteht nur durch getippte
    * Betraege oder weit gespreizte Faktoren unter 1,30. Gleich hohe
@@ -709,21 +258,9 @@
    * schwaecherer Faktor bedeutet also automatisch mehr vorher sichern —
    * was stimmt, weil ein kleinerer Beitrag leichter zu ueberbieten ist.
    *
-   * Steht P1 nicht fest, rechnet die Absicherung vorsichtiger: options.p1Secure
-   * gibt die kleinere P1-Belohnung vor, aus der `needed` seine Einzahlungen
-   * ableitet. Belohnung und angezeigte Einzahlung kommen weiter aus options.p1.
-   *
    * @param {object} options
    * @param {number} options.total Gesamtkosten der Stufe
-   * @param {number} options.p1 Belohnung fuer Platz 1
-   * @param {number} [options.p1Secure] Die P1-Belohnung, mit der die Absicherung
-   *   rechnet; fehlt sie oder ist sie null, gilt options.p1. Ein hergeleitetes
-   *   P1 liegt nie zu niedrig, aber gelegentlich 5 FP zu hoch — und zu hoch ist
-   *   die gefaehrliche Richtung, weil `needed` dann zu klein ausfaellt und der
-   *   Platz ueberbietbar bleibt. Mit dem kleineren Wert wird jeder Platz weiter
-   *   vorgesichert. Ausnahme: Faellt durch den Zuschlag ein Platz heraus, der
-   *   sonst angeboten wuerde, gilt der Plan ohne Zuschlag — ein Platz ohne
-   *   Zuschlag ist mehr wert als gar kein Platz.
+   * @param {number[]} options.rewards Belohnung je Platz, siehe rewardsFromCost
    * @param {number} options.factor Arche-Faktor in Prozent, gilt fuer jeden
    *   Platz ohne eigenen Wert
    * @param {Array<number|null>} [options.factors] Faktor je Platz; null oder
@@ -731,9 +268,7 @@
    * @param {Array<number|null>} [options.payments] Fester Betrag je Platz, der
    *   die aus dem Faktor gerechnete Einzahlung ersetzt. Gedacht fuer einen
    *   Foerderer, dessen Einzahlung du kennst statt sie zu schaetzen — etwa
-   *   weil er den Platz schon genommen hat. Ein fester Betrag ist von
-   *   options.p1Secure unberuehrt: der Zuschlag gleicht die Unsicherheit einer
-   *   hergeleiteten P1-Belohnung aus, eine abgelesene Zahl hat sie nicht.
+   *   weil er den Platz schon genommen hat.
    * @param {boolean[]} [options.agreed] Welche festen Betraege so ausgeschrieben
    *   waren. Sie gelten nie als ueberhoeht, auch wenn der Faktor danach sinkt.
    * @param {boolean[]} options.enabled Welche Plaetze angeboten werden (Laenge 5)
@@ -793,27 +328,15 @@
       return factors[index] != null ? factors[index] : options.factor;
     }
 
-    // Seit dem Prestige-Update kommen die Belohnungen aller Plaetze aus den
-    // Kosten (rewardsFromCost) und werden fertig uebergeben; ohne sie gilt
-    // die alte Kette aus P1.
-    var rewards = options.rewards || rewardChain(options.p1);
+    var rewards = options.rewards;
 
     /** Ob dieser Platz einen getippten Betrag hat statt eines gerechneten. */
     function isFixed(index) { return fixed[index] > 0; }
 
-    /**
-     * Die Einzahlungen aller fuenf Plaetze zu einer P1-Belohnung.
-     * Ein fester Betrag gilt unveraendert — auch fuer die Absicherung, denn
-     * er ist abgelesen und nicht aus der Belohnung hergeleitet.
-     */
-    function paymentsFor(list) {
-      return list.map(function (reward, index) {
-        return isFixed(index) ? Math.floor(fixed[index]) : contribution(reward, factorFor(index));
-      });
-    }
-
     // Was die Foerderer tatsaechlich einzahlen — das steht so im Plan.
-    var payments = paymentsFor(rewards);
+    var payments = rewards.map(function (reward, index) {
+      return isFixed(index) ? Math.floor(fixed[index]) : contribution(reward, factorFor(index));
+    });
 
     // Vergebene Plaetze, die mehr eingezahlt haben als vorgesehen (gesnipt).
     // "Der Reihe nach gesichert" kann dann nicht stimmen, dein Anteil reichte
@@ -828,16 +351,12 @@
     });
     if (overpaid.length && ownPaid == null) ownPaid = 0;
 
-    // Wo die Fremdeinzahlungen landen. Einmal, nicht je Absicherung: der
-    // Platz haengt an dem, was die Gilde tatsaechlich zahlt.
     var placed = placeForeign(foreign, rewards, payments, enabled, taken);
 
     /**
-     * Einen Plan rechnen, dessen Absicherung von `securePay` ausgeht.
-     * @param {number[]} securePay Einzahlung je Platz, mit der `needed` rechnet
+     * Der Plan von Anfang an: vor jedem Platz wird der Reihe nach gesichert.
      */
-    function planWith(securePay) {
-      if (ownPaid != null) return planFromNow(securePay);
+    function planInOrder() {
       var remaining = total;
       var upfront = 0; // Was du zahlst, bevor alle Plaetze vergeben sind
       var upfrontOpen = 0; // Davon der Teil fuer Plaetze, die noch offen sind
@@ -868,7 +387,7 @@
         // Das setzt die Spielregel voraus, dass bei gleichem Betrag der fruehere
         // Foerderer den Platz behaelt. So ist es in Forge of Empires; wuerde das
         // Spiel Gleichstand anders aufloesen, muesste hier `2 * pay - 1` stehen.
-        var needed = Math.max(0, remaining - 2 * securePay[index]);
+        var needed = Math.max(0, remaining - 2 * payments[index]);
         if (remaining - needed < pay) {
           // Der Platz passt rechnerisch nicht mehr in die verbleibende Stufe.
           row.offered = false;
@@ -916,9 +435,8 @@
      * Den Plan vom jetzigen Stand aus rechnen. Ein vergebener Platz ist
      * sicher, sobald hoechstens noch seine Einzahlung offen ist; der erste
      * offene Platz sichert die vergebenen darum mit ab.
-     * @param {number[]} securePay Einzahlung je Platz, mit der `needed` rechnet
      */
-    function planFromNow(securePay) {
+    function planFromNow() {
       /**
        * Die groesste Fremdeinzahlung unter `pay`. Sie koennte nachlegen und
        * an einem Platz mit dieser Einzahlung vorbeiziehen; eine groessere
@@ -977,7 +495,7 @@
         // Wie im Plan ohne Stand: nach der Einzahlung bleibt hoechstens `pay`
         // offen, weniger die groesste kleinere Fremdeinzahlung. Dazu darf nie
         // mehr offen sein, als ein vergebener Platz vertraegt.
-        var target = Math.max(0, 2 * securePay[index] - foreignBelow(row.contribution));
+        var target = Math.max(0, 2 * payments[index] - foreignBelow(row.contribution));
         var needed = Math.max(0, remaining - Math.min(target, cap));
         if (remaining - needed < pay) {
           row.offered = false;
@@ -1008,21 +526,7 @@
       };
     }
 
-    var p1Secure = options.p1Secure != null && !options.rewards ? options.p1Secure : null;
-    if (p1Secure == null || p1Secure === options.p1) return planWith(payments);
-
-    var careful = planWith(paymentsFor(rewardChain(p1Secure)));
-    if (!careful.anyTooTight) return careful;
-
-    // Lieber ein Platz ohne Zuschlag als gar kein Platz: kostet die
-    // vorsichtigere Absicherung einen Platz, der sonst angeboten wuerde,
-    // gilt der Plan ohne Zuschlag.
-    var plain = planWith(payments);
-    var lost = careful.rows.some(function (row, index) {
-      var before = plain.rows[index];
-      return (before.offered || before.taken) && !(row.offered || row.taken);
-    });
-    return lost ? plain : careful;
+    return ownPaid != null ? planFromNow() : planInOrder();
   }
 
   /** Kleinster Faktor, den fitPlan versucht — derselbe wie im Eingabefeld. */
@@ -1269,17 +773,7 @@
     placeWeights: placeWeights,
     roundReward: roundReward,
     rewardsFromCost: rewardsFromCost,
-    GROWTH: GROWTH,
-    roundTo5: roundTo5,
-    rewardChain: rewardChain,
     contribution: contribution,
-    totalCost: totalCost,
-    p1Reward: p1Reward,
-    p1Slack: p1Slack,
-    fitCurve: fitCurve,
-    curveValue: curveValue,
-    CURVATURE: CURVATURE,
-    curveReliability: curveReliability,
     buildPlan: buildPlan,
     fitPlan: fitPlan,
     keepFit: keepFit,
