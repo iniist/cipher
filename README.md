@@ -33,7 +33,9 @@ Eine bebilderte Vorstellung aller Funktionen steht unter
   Plätze noch sicher passen. Es bleibt mindestens 1 FP zum Leveln, oder auf
   Wunsch schließt P5 die Stufe ab; den Rest teilen sich dann alle Plätze nach
   ihrer Belohnung, keiner über den eingestellten Faktor. Passt selbst 1,00 nicht,
-  fallen P5, dann P4 usw. weg.
+  fallen P5, dann P4 usw. weg. Sobald ein Platz vergeben ist, gelten die
+  ausgeschriebenen Preise weiter; neu gesucht wird erst, wenn sich am Stand
+  etwas ändert.
 - **Arche-Faktor 1,00–2,00**, getrennt für Kupfer- und Gold-Stufen, auf Wunsch je Platz eigens als Faktor oder als
   tatsächlich gezahlter Betrag, auch direkt in der Tabelle.
 - **Faktoren der Gilde** im Menü: Kupfer und Gold nebeneinander, je Welt,
