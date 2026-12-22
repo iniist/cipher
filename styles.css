@@ -1022,7 +1022,8 @@ html.picker-open { overflow: hidden; scrollbar-gutter: stable }
   max-height: calc(3 * var(--fav-row) + 2 * 6px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  /* Gemessene Hoehe eines Chips. Eine glatte Zahl zu raten reichte nicht:
+  /* Startwert bis app.js nachgemessen hat (measureFavoriteRow).
+     Gemessene Hoehe eines Chips. Eine glatte Zahl zu raten reichte nicht:
      mit 2rem wurde die dritte Reihe im Kontrastmodus angeschnitten, weil
      die Rahmen dort dicker sind. */
   --fav-row: 30.6px;
