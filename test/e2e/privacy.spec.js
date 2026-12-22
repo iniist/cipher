@@ -198,6 +198,7 @@ test.describe("Rechtstexte", () => {
     const main = page.locator("main");
     await expect(main).toContainText("keine Cookies");
     await expect(main).toContainText("cipher:favorites");
+    await expect(main).toContainText("Schon im Bauwerk");
     await expect(main).toContainText("Verantwortlicher");
     await expect(main).toContainText("Server-Logfiles");
   });
@@ -277,6 +278,10 @@ test.describe("Rechtstexte", () => {
     await nameEintragen(page, "Dani");
     await page.click("#favSave");
     expect((await page.evaluate(() => Object.keys(localStorage))).length).toBeGreaterThan(0);
+    // Das Ziel des Arche-Snipers liegt nur im sessionStorage dieses Tabs.
+    await page.goto("/snipen.html");
+    await page.fill("#snLevel", "80");
+    expect(await page.evaluate(() => sessionStorage.getItem("cipher:snipe:ziel"))).not.toBeNull();
 
     await page.goto("/datenschutz.html");
     await page.click("#wipe");
@@ -285,6 +290,7 @@ test.describe("Rechtstexte", () => {
     const leftovers = await page.evaluate(() =>
       Object.keys(localStorage).filter((key) => key.startsWith("cipher:") || key.startsWith("lgr-")));
     expect(leftovers).toEqual([]);
+    expect(await page.evaluate(() => sessionStorage.getItem("cipher:snipe:ziel"))).toBeNull();
 
     // Zweiter Klick meldet sauber, dass nichts mehr da ist
     await page.click("#wipe");
