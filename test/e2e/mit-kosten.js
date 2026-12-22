@@ -1,30 +1,18 @@
 /**
  * Browsertests mit eingetragenen Gesamtkosten.
  *
- * Seit dem Prestige-Update rechnet cipher nur mit Gesamt-FP, die aus dem
- * Spiel eingetragen sind (cipher:costs). Die meisten Tests pruefen aber
- * den Plan, nicht das Eintragen. Diese Fixture legt darum vor dem ersten
- * Laden fuer jedes Bauwerk Gesamtkosten fuer die Stufen 1 bis 400 ab, so
- * als haette sie jemand eingetragen. Als Zahlen dienen die Kosten des
- * Datensatzes: Sie sind plausibel und machen Summen nachrechenbar.
+ * Legt vor dem ersten Laden fuer jedes Bauwerk Kosten fuer die Stufen 1 bis
+ * 400 ab, als haette sie jemand eingetragen. So haengen die Betraege in den
+ * Tests nicht am naechsten Kosten-Import.
  *
  * Einmal je Test, nicht bei jedem Laden: Wer im Test den Speicher leert
  * (Datenschutzseite, Welten), soll danach wirklich leeren Speicher haben.
  * Das Eintragen selbst prueft test/e2e/kosten.spec.js ohne diese Fixture.
  */
 const base = require("@playwright/test");
-const DATA = require("../../data.js");
-const Calc = require("../../calc.js");
+const beispielkosten = require("./beispielkosten");
 
-const BIS_STUFE = 400;
-
-const KOSTEN = {};
-DATA.buildings.forEach((building) => {
-  if (building.base == null) return;
-  for (let level = 1; level <= BIS_STUFE; level++) {
-    KOSTEN[building.id + ":" + level] = Calc.totalCost(building, level, {}).value;
-  }
-});
+const KOSTEN = beispielkosten(400);
 
 /** Gesamtkosten, mit denen die Tests rechnen. */
 function kosten(id, level) {
