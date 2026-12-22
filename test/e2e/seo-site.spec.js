@@ -163,7 +163,7 @@ test.describe("Vorschaubild", () => {
 test.describe("Projektdateien nicht öffentlich", () => {
   // Liegen durch `publish = "."` im Deploy, gehoeren aber nicht auf die
   // Website — sonst tauchen sie als Suchergebnis neben dem Rechner auf.
-  const HIDDEN = ["/README.md", "/package.json", "/package-lock.json", "/playwright.config.js", "/netlify.toml"];
+  const HIDDEN = ["/README.md", "/CLAUDE.md", "/package.json", "/package-lock.json", "/playwright.config.js", "/netlify.toml"];
 
   for (const hidden of HIDDEN) {
     test(`${hidden} antwortet mit 404`, async ({ request }) => {
