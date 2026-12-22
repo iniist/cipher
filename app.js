@@ -575,6 +575,7 @@
       key: value.key,
       factor: factor,
       pays: normaliseSlotPays(value.pays),
+      paid: normaliseSlotPays(value.paid),
       dropped: (Array.isArray(value.dropped) ? value.dropped : []).map(Number).filter(function (slot) {
         return Number.isInteger(slot) && slot >= 1 && slot <= Calc.MAX_SLOTS;
       }),
@@ -619,6 +620,12 @@
   function setSlotFactor(index, factor) {
     state.slotFactors[index] = factor;
     state.slotPays[index] = null;
+    // Wer den Faktor eines vergebenen Platzes selbst einstellt, weiss es
+    // besser als der festgehaltene Preis.
+    if (state.fitDeal && slotStateOf(index) === "taken") {
+      state.fitDeal.paid[index] = null;
+      state.fitDeal.pays[index] = null;
+    }
   }
 
   /** Dasselbe andersherum: ein Betrag verdraengt den eigenen Faktor. */
@@ -705,7 +712,7 @@
   function cycleSlot(index) {
     var current = slotStateOf(index);
     if (current === "on") keepDealFor(index);
-    else if (current === "taken" && paidByDeal(index)) clearSlot(index);
+    else if (current === "taken" && state.fitDeal) state.fitDeal.paid[index] = null;
     state.enabled[index] = current !== "taken";
     state.taken[index] = current === "on";
     state.slotsFor = ownPaidKey();
@@ -714,40 +721,49 @@
   /**
    * Beim Vergeben festhalten, was der Platz gekostet hat.
    *
-   * Nur mit "Faktor anpassen": Dort haengt der Preis am Stand, und neu
-   * gerechnet waere er ein anderer als der, den der Foerderer gelesen und
-   * gezahlt hat. Festgehalten werden auch die Preise der offenen Plaetze,
-   * denn die stehen in derselben Zeile im Chat.
+   * Nur wenn "Faktor anpassen" gerade andere Preise ausschreibt, als der
+   * eingestellte Faktor ergaebe: Die haengen am Stand, und neu gerechnet
+   * waeren es andere als die, die der Foerderer gelesen und gezahlt hat.
+   * Festgehalten werden auch die Preise der offenen Plaetze, denn die stehen
+   * in derselben Zeile im Chat. Sonst bleibt alles, wie es ohne Schalter ist.
+   *
+   * Der Betrag steht in fitDeal.paid und nicht in slotPays: Getippt hat ihn
+   * niemand, und ein eigener Faktor des Platzes soll dabei nicht verloren
+   * gehen. Ein getippter Betrag geht weiter vor.
    */
   function keepDealFor(index) {
     if (!state.fit || !lastFit || !lastPlan) return;
     var row = lastPlan.rows[index];
     if (!row || !row.offered || state.slotPays[index] != null) return;
-    if (!state.fitDeal || state.fitDeal.key !== dealKey()) {
-      var before = state.fitDeal;
+    var factors = effectiveFactors();
+    var differs = lastPlan.rows.some(function (other, slot) {
+      return other.offered && state.slotPays[slot] == null &&
+        other.contribution !== Calc.contribution(other.reward, factors[slot]);
+    });
+    var valid = state.fitDeal && state.fitDeal.key === dealKey();
+    if (!differs && !valid) return;
+    if (!valid) {
       state.fitDeal = {
-        key: "",
+        key: dealKey(),
         factor: lastFit.factor,
-        // Ein getippter Betrag gehoert nicht dazu, er steht in slotPays.
-        // Schon Vergebenes behaelt den Preis, zu dem es vergeben wurde.
         pays: normaliseSlotPays(lastPlan.rows.map(function (other, slot) {
-          if (state.slotPays[slot] != null) return before && before.pays[slot] === state.slotPays[slot] ? before.pays[slot] : null;
-          return other.offered ? other.contribution : null;
+          return other.offered && state.slotPays[slot] == null ? other.contribution : null;
         })),
+        // Schon Vergebenes behaelt den Preis, zu dem es vergeben wurde.
+        paid: state.fitDeal ? state.fitDeal.paid : normaliseSlotPays(null),
         dropped: lastFit.dropped.slice(),
         levelSlot: lastFit.levelSlot,
         levelExtra: lastFit.levelExtra,
         levelTooBig: lastFit.levelTooBig
       };
-      state.fitDeal.key = dealKey();
     }
-    setSlotPay(index, row.contribution);
+    state.fitDeal.paid[index] = row.contribution;
   }
 
-  /** Ob der Betrag eines Platzes beim Vergeben festgehalten wurde, nicht getippt. */
-  function paidByDeal(index) {
-    return Boolean(state.fitDeal) && state.slotPays[index] != null &&
-      state.fitDeal.pays[index] === state.slotPays[index];
+  /** Der beim Vergeben festgehaltene Preis; null, wo keiner gilt. */
+  function agreedPay(index) {
+    if (!state.fitDeal || state.slotPays[index] != null || slotStateOf(index) !== "taken") return null;
+    return state.fitDeal.paid[index];
   }
 
   /**
@@ -757,8 +773,7 @@
    */
   function dealKey() {
     return JSON.stringify([ownPaidKey(), costOf(state.building, state.level).value, currentFactor(),
-      state.ownPaid, foreignAmounts(), state.fitLevel, state.enabled,
-      state.slotPays.map(function (pay, index) { return paidByDeal(index) ? null : pay; })]);
+      state.ownPaid, foreignAmounts(), state.fitLevel, state.enabled, state.slotPays]);
   }
 
   /** Den Plan mit angepasstem Faktor: ausgeschriebene Preise vor neuer Suche. */
@@ -2019,13 +2034,15 @@
     }
 
     var rewards = Calc.rewardsFromCost(total.value, state.level, goldNow());
+    var agreed = state.slotPays.map(function (pay, index) { return agreedPay(index); });
     var options = {
       total: total.value,
       rewards: rewards,
       p1: rewards[0],
       factor: currentFactor(),
       factors: state.slotFactors,
-      payments: state.slotPays,
+      payments: state.slotPays.map(function (pay, index) { return pay != null ? pay : agreed[index]; }),
+      agreed: agreed.map(function (pay) { return pay != null; }),
       enabled: state.enabled,
       taken: state.taken,
       ownPaid: state.ownPaid,
@@ -4085,9 +4102,8 @@
   // Aufgeklappt, wenn es etwas zu sehen gibt: entweder war der Block zuletzt
   // offen, oder ein Platz hat einen eigenen Wert. Danach gehoert der Zustand
   // dem Browser, das toggle-Ereignis schreibt ihn nur mit.
-  $("slots").open = state.slotsOpen || state.slotPays.some(function (own, index) {
-    // Beim Vergeben festgehaltene Preise hat niemand hier eingestellt.
-    return own != null && !paidByDeal(index);
+  $("slots").open = state.slotsOpen || state.slotPays.some(function (own) {
+    return own != null;
   }) || state.slotFactors.some(function (own) { return own != null; });
   // Dasselbe fuer "Schon im Bauwerk": offen, wenn zuletzt offen oder wenn
   // ein Stand eingetragen ist. Ein vergebener Platz allein reicht nicht.

@@ -1325,3 +1325,14 @@ test("keepFit: passt ein getippter Betrag nicht mehr dazu, wird neu gesucht", ()
   options.payments[0] = 2400;
   assert.equal(Calc.keepFit(options, { ...fit, pays: fit.plan.rows.map((row) => row.contribution) }), null);
 });
+
+test("buildPlan: ein ausgeschriebener Betrag gilt nicht als ueberhoeht", () => {
+  const options = {
+    total: 1499, rewards: [349, 175, 58, 15, 3], p1: 349, factor: 156, factors: [],
+    payments: [null, 301], enabled: Array(7).fill(true), taken: [false, true], ownPaid: null, foreign: []
+  };
+  assert.deepEqual(Calc.buildPlan(options).overpaid, [2]);
+  const plan = Calc.buildPlan({ ...options, agreed: [false, true] });
+  assert.deepEqual(plan.overpaid, []);
+  assert.equal(plan.anyTooTight, false);
+});

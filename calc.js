@@ -753,6 +753,8 @@
    *   weil er den Platz schon genommen hat. Ein fester Betrag ist von
    *   options.p1Secure unberuehrt: der Zuschlag gleicht die Unsicherheit einer
    *   hergeleiteten P1-Belohnung aus, eine abgelesene Zahl hat sie nicht.
+   * @param {boolean[]} [options.agreed] Welche festen Betraege so ausgeschrieben
+   *   waren. Sie gelten nie als ueberhoeht, auch wenn der Faktor danach sinkt.
    * @param {boolean[]} options.enabled Welche Plaetze angeboten werden (Laenge 5)
    * @param {boolean[]} [options.taken] Welche Plaetze schon vergeben sind.
    *   Ein vergebener Platz wird nicht mehr ausgeschrieben, bleibt aber in der
@@ -795,6 +797,7 @@
     var fixed = options.payments || [];
     var enabled = options.enabled;
     var taken = options.taken || [];
+    var agreed = options.agreed || [];
     var ownPaid = options.ownPaid != null && options.ownPaid >= 0 ? Math.floor(options.ownPaid) : null;
     var foreign = (options.foreign || []).map(Math.floor).filter(function (amount) {
       return amount > 0;
@@ -842,6 +845,7 @@
     var overpaid = [];
     rewards.forEach(function (reward, index) {
       if (!enabled[index] || !taken[index] || !isFixed(index) || !(reward > 0)) return;
+      if (agreed[index]) return;
       if (Math.floor(fixed[index]) > contribution(reward, factorFor(index))) overpaid.push(index + 1);
     });
     if (overpaid.length && ownPaid == null) ownPaid = 0;
@@ -1239,8 +1243,10 @@
    */
   function keepFit(options, deal) {
     var typed = options.payments || [];
+    var taken = options.taken || [];
     var plan = buildPlan(Object.assign({}, options, {
-      factors: [],
+      // Eigene Faktoren ruhen fuer offene Plaetze, wie bei fitPlan.
+      factors: (options.factors || []).map(function (own, index) { return taken[index] ? own : null; }),
       payments: options.enabled.map(function (on, index) {
         return typed[index] > 0 ? typed[index] : deal.pays[index];
       }),
