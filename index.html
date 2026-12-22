@@ -242,6 +242,13 @@
       </div>
     </div>
 
+    <!-- Haekchen, Betraege und Stand gelten fuer eine Stufe. Wer sich
+         vertippt, holt sie hier zurueck. Die Huelle steht immer da, damit
+         Screenreader den Satz ansagen, sobald er erscheint. -->
+    <div role="status">
+      <p class="undo" id="undoDrop" hidden><span id="undoText"></span> <button type="button" class="link" id="undoButton">Rückgängig</button></p>
+    </div>
+
     <!-- Der Stern steht unter dem, was er merkt, und sagt es auch: seine
          Beschriftung nennt Bauwerk und Stufe beim Namen. -->
     <button type="button" class="fav-save" id="favSave" aria-pressed="false">

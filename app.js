@@ -1906,6 +1906,9 @@
     renderNote(building, total);
     renderPlanInfo();
 
+    // Was gleich wegfaellt, laesst sich zurueckholen.
+    rememberDropped();
+
     // Die Haekchen gelten wie der Stand nur fuer eine Stufe: wer das Bauwerk
     // oder die Stufe wechselt, faengt wieder mit allen Plaetzen angeboten an.
     if (state.slotsFor != null && state.slotsFor !== ownPaidKey()) {
@@ -1938,6 +1941,7 @@
       $("stand").open = false;
     }
     standKey = ownPaidKey();
+    renderUndo();
 
     if (total.value == null) {
       lastPlan = null;
@@ -2001,6 +2005,67 @@
     }).join("");
 
     persistState();
+  }
+
+  /**
+   * Eintraege, die beim letzten Wechsel von Bauwerk oder Stufe weggefallen
+   * sind, samt Bauwerk und Stufe, zu der sie gehoeren; null, wenn es nichts
+   * zurueckzuholen gibt. Nur im Arbeitsspeicher: es geht um den
+   * Fehltipp von eben, nicht um eine Ablage.
+   */
+  var dropped = null;
+
+  /** Die Felder, die nur fuer ein Bauwerk auf einer Stufe gelten. */
+  var ENTRY_FIELDS = ["enabled", "taken", "slotPays", "ownPaid", "foreign", "fit", "fitLevel", "fitDeal"];
+
+  /** Bauwerk und Stufe, fuer die gerade etwas eingetragen ist, sonst null. */
+  function entriesKey() {
+    if (state.slotsFor != null &&
+      (state.enabled.indexOf(false) >= 0 || state.taken.indexOf(true) >= 0)) return state.slotsFor;
+    if (state.slotPaysFor != null &&
+      state.slotPays.some(function (pay) { return pay != null; })) return state.slotPaysFor;
+    if (state.ownPaidFor && (state.ownPaid != null || foreignAmounts().length || state.fit)) return state.ownPaidFor;
+    return null;
+  }
+
+  /**
+   * Vor dem Verwerfen merken, was da war. Wer auf der neuen Stufe selbst
+   * etwas eintraegt, ist weitergezogen: dann verschwindet das Angebot.
+   */
+  function rememberDropped() {
+    var key = entriesKey();
+    if (key == null) return;
+    if (key === ownPaidKey()) { dropped = null; return; }
+    var split = key.lastIndexOf(":");
+    var id = key.slice(0, split);
+    var level = Number(key.slice(split + 1));
+    if (!byId[id] || !(level >= 1)) return;
+    dropped = { building: id, level: level, fields: {} };
+    ENTRY_FIELDS.forEach(function (field) {
+      dropped.fields[field] = JSON.parse(JSON.stringify(state[field]));
+    });
+  }
+
+  function renderUndo() {
+    $("undoDrop").hidden = !dropped;
+    $("undoText").textContent = dropped
+      ? shortName(byId[dropped.building]) + " " + (dropped.level - levelOffset()) + ": Einträge verworfen"
+      : "";
+  }
+
+  /** Zurueck zu Bauwerk und Stufe von eben, mit allem, was dort eingetragen war. */
+  function undoDrop() {
+    if (!dropped) return;
+    var back = dropped;
+    dropped = null;
+    state.building = back.building;
+    state.level = back.level;
+    ENTRY_FIELDS.forEach(function (field) { state[field] = back.fields[field]; });
+    state.slotsFor = state.slotPaysFor = state.ownPaidFor = ownPaidKey();
+    $("foreignList").innerHTML = "";
+    render();
+    // Der Knopf ist jetzt weg; der Fokus bleibt an der Stelle, um die es ging.
+    $("buildingPick").focus({ preventScroll: true });
   }
 
   /** Zu welchem Bauwerk und welcher Stufe ein eingetragener Stand gehoert. */
@@ -2797,9 +2862,32 @@
    */
   function syncFavoriteLevel() {
     var index = favoriteIndex(state.building);
+    if (visiting !== state.building) visiting = null;
+    if (visiting) {
+      if (index >= 0 && favorites[index].level !== state.level) return;
+      visiting = null;
+    }
     if (index < 0 || favorites[index].level === state.level) return;
     favorites[index].level = state.level;
     write(HERE.favorites, favorites);
+  }
+
+  /**
+   * Ein gemerktes Bauwerk, das gerade auf einer anderen als seiner gemerkten
+   * Stufe angesehen wird; null, wenn das nicht so ist.
+   *
+   * Dazu kommt es ueber die Links der Bauwerksseiten: Wer in der Tabelle
+   * Stufe 80 antippt, will nachschlagen, nicht seine Arche von 150 auf 80
+   * setzen. Der Favorit bleibt darum stehen, bis man ihn antippt oder die
+   * angesehene Stufe ausdruecklich merkt. Im normalen Betrieb wandert seine
+   * Stufe bei jedem Schritt mit, die beiden koennen beim Start also nur
+   * nach einem Link auseinanderliegen — gespeichert werden muss nichts.
+   */
+  var visiting = null;
+
+  function noticeVisit() {
+    var index = favoriteIndex(state.building);
+    visiting = index >= 0 && favorites[index].level !== state.level ? state.building : null;
   }
 
   /**
@@ -2838,7 +2926,9 @@
    * an der prominentesten Stelle der Seite.
    */
   function renderFavorites() {
-    var current = favoriteIndex(state.building);
+    // Nur angesehen ist nicht das Gemerkte: kein Chip leuchtet, und der
+    // Knopf bietet an, diese Stufe zu merken.
+    var current = visiting ? -1 : favoriteIndex(state.building);
     var offset = levelOffset();
     var saveButton = $("favSave");
     var chosen = byId[state.building];
@@ -2905,7 +2995,10 @@
 
   function toggleFavorite() {
     var index = favoriteIndex(state.building);
-    if (index >= 0) {
+    if (index >= 0 && visiting) {
+      favorites[index].level = state.level;
+      visiting = null;
+    } else if (index >= 0) {
       favorites.splice(index, 1);
     } else {
       if (favorites.length >= MAX_FAVORITES) favorites.pop();
@@ -3305,6 +3398,7 @@
     });
 
     $("favSave").addEventListener("click", toggleFavorite);
+    $("undoButton").addEventListener("click", undoDrop);
 
     $("favList").addEventListener("click", function (event) {
       var button = event.target.closest("button");
@@ -3879,6 +3973,7 @@
   // ------------------------------------------------------------------- Start
 
   applyLink();
+  noticeVisit();
   buildBuildingSelect();
   buildFactorChips();
   buildSlotRows(slotCount());
