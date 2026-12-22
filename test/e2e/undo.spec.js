@@ -86,6 +86,26 @@ test("wer auf der neuen Stufe selbst etwas eintraegt, ist weitergezogen", async 
   await expect(undo(page)).toBeHidden();
 });
 
+test("das Kreuz nimmt den Hinweis weg", async ({ page }) => {
+  await open(page);
+  await vergeben(page, 0);
+  await page.locator("#levelUp").click();
+  await page.locator("#undoClose").click();
+  await expect(undo(page)).toBeHidden();
+  await expect(page.locator("#buildingPick")).toBeFocused();
+  await page.locator("#levelUp").click();
+  await expect(undo(page)).toBeHidden();
+});
+
+test("mit dem Kopieren der neuen Zeile ist der Wechsel gewollt", async ({ page }) => {
+  await open(page);
+  await vergeben(page, 0);
+  await page.locator("#levelUp").click();
+  await expect(undo(page)).toBeVisible();
+  await page.locator("#chatCopy").click();
+  await expect(undo(page)).toBeHidden();
+});
+
 test.describe("Link aus einer Bauwerksseite", () => {
   test("laesst den Favoriten stehen, auch beim Weiterblaettern und Neuladen", async ({ page }) => {
     await open(page);

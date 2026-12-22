@@ -2135,6 +2135,16 @@
       : "";
   }
 
+  /**
+   * Das Angebot zuruecknehmen: weggetippt, oder die Zeile der neuen Stufe ist
+   * kopiert — dann war der Wechsel gewollt. Ein Zeitlimit gibt es bewusst
+   * nicht, einen Fehltipp bemerkt man oft erst spaeter.
+   */
+  function forgetDropped() {
+    dropped = null;
+    renderUndo();
+  }
+
   /** Zurueck zu Bauwerk und Stufe von eben, mit allem, was dort eingetragen war. */
   function undoDrop() {
     if (!dropped) return;
@@ -3481,6 +3491,11 @@
 
     $("favSave").addEventListener("click", toggleFavorite);
     $("undoButton").addEventListener("click", undoDrop);
+    $("undoClose").addEventListener("click", function () {
+      forgetDropped();
+      // Der Knopf ist jetzt weg; der Fokus soll nicht ins Leere fallen.
+      $("buildingPick").focus({ preventScroll: true });
+    });
 
     $("favList").addEventListener("click", function (event) {
       var button = event.target.closest("button");
@@ -3556,6 +3571,7 @@
       if (!text) return;
       copyToClipboard($("chatCopy"), text, source);
       collect(state.building, text);
+      forgetDropped();
     });
 
     $("chatMode").addEventListener("click", function (event) {

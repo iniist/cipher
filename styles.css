@@ -944,7 +944,13 @@ html.picker-open { overflow: hidden; scrollbar-gutter: stable }
   background: var(--field); color: var(--dim); font-size: .9rem;
 }
 .undo[hidden] { display: none }
-.undo .link { min-height: 40px; color: var(--ink) }
+.undo .link { min-height: 40px; margin-left: auto; color: var(--ink) }
+.undo-close {
+  flex: 0 0 40px; min-height: 40px; margin-right: -10px;
+  font: inherit; font-size: 1.2rem; line-height: 1;
+  background: transparent; color: var(--dim); border: 0; cursor: pointer;
+}
+.undo-close:hover { color: var(--ink) }
 
 /* Nachfrage beim Umzug: zwei gleich breite Knoepfe unter dem Text. */
 .move-body p { margin: 0 0 12px }
