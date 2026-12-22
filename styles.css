@@ -935,6 +935,12 @@ html.picker-open { overflow: hidden; scrollbar-gutter: stable }
 .settings .modes button { width: 44px; height: 40px }
 .settings .modes svg { width: 20px; height: 20px }
 
+/* Nachfrage beim Umzug: zwei gleich breite Knoepfe unter dem Text. */
+.move-body p { margin: 0 0 12px }
+.move-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.move-actions button { font: inherit; font-weight: 600; min-height: 44px; cursor: pointer }
+.move-actions .support-go { background: transparent; border: 0; padding: 6px 12px }
+
 /* Hinweis im Foerderchat, solange kein Name eingetragen ist. */
 /* Hinweis oben im Bauwerk-Kasten, solange kein Spielername eingetragen ist.
    Deutlich, weil ohne Namen nicht kopiert wird — aber im Gold der Hinweise,

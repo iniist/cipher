@@ -45,6 +45,18 @@ function anhang(ziel) {
   return match ? JSON.parse(decodeURIComponent(match[1])) : null;
 }
 
+/** Der Nachfrage zustimmen und warten, bis die Seite neu geladen hat. */
+async function uebernehmen(page) {
+  await page.locator("#moveYes").click();
+  await expect(page.locator(".toast")).toContainText("übernommen");
+}
+
+/** Den Rechner mit einem gebauten Anhang oeffnen. */
+async function mitAnhang(page, eintraege) {
+  await speicherSetzen(page, {});
+  await page.goto("/index.html#umzug=" + encodeURIComponent(JSON.stringify({ v: 1, d: eintraege })));
+}
+
 test.describe("Die alte Adresse", () => {
   test("nimmt die cipher-Eintraege mit, und nur die", async ({ page }) => {
     await speicherSetzen(page, { ...STAND, "fremd": "gehoert nicht zu cipher", "lgr-t": "{}" });
@@ -83,6 +95,9 @@ test.describe("Die neue Adresse", () => {
     await page.unrouteAll();
     await speicherSetzen(page, {});
     await page.goto("/index.html" + ziel.hash);
+    await expect(page.locator("#moveWhat")).toContainText("Umzug");
+    expect(new URL(page.url()).hash).toBe("");
+    await uebernehmen(page);
 
     await expect(page.locator("#playerName")).toHaveValue("Umzug");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
@@ -95,6 +110,7 @@ test.describe("Die neue Adresse", () => {
     await speicherSetzen(page, { "cipher:state": JSON.stringify({ name: "Schon hier" }) });
     const mitgebracht = encodeURIComponent(JSON.stringify({ v: 1, d: STAND }));
     await page.goto("/index.html#umzug=" + mitgebracht);
+    await uebernehmen(page);
 
     await expect(page.locator("#playerName")).toHaveValue("Schon hier");
     // Was hier noch fehlte, kommt trotzdem dazu.
@@ -108,6 +124,7 @@ test.describe("Die neue Adresse", () => {
       d: { "boese": "\"x\"", "cipher:totals": "{kaputt", "cipher:p1": JSON.stringify({ "The_Arc:80": 900 }) }
     }));
     await page.goto("/index.html#umzug=" + mitgebracht);
+    await uebernehmen(page);
 
     const gespeichert = await page.evaluate(() => ({
       boese: localStorage.getItem("boese"),
@@ -126,4 +143,55 @@ test.describe("Die neue Adresse", () => {
     await expect(page.locator(".toast")).toHaveCount(0);
     expect(new URL(page.url()).hash).toBe("");
   });
+
+  test("ohne Ja wird nichts gespeichert", async ({ page }) => {
+    await mitAnhang(page, { ...STAND, "cipher:costs": JSON.stringify({ "The_Arc:80": 3 }) });
+    await expect(page.locator("#move")).toBeVisible();
+    expect(await page.evaluate(() => localStorage.length)).toBe(0);
+    await page.locator("#moveNo").click();
+    await expect(page.locator("#move")).toBeHidden();
+    await page.reload();
+    await expect(page.locator("#move")).toBeHidden();
+    expect(await page.evaluate(() => localStorage.length)).toBe(0);
+  });
+
+  test("Eintraege in falscher Form werden nicht angeboten", async ({ page }) => {
+    await mitAnhang(page, { "cipher:state": "null", "cipher:costs": "[]", "cipher:favorites": "{}", "cipher:shorts": "3" });
+    await expect(page.locator("#rows tr")).toHaveCount(5);
+    await expect(page.locator("#move")).toBeHidden();
+  });
+
+  test("weitere Welten kommen mit, aber nicht ueber einen vorhandenen Stand", async ({ page }) => {
+    const welten = {
+      ...STAND,
+      "cipher:world": JSON.stringify({ home: "de1", active: "de2" }),
+      "cipher:w:de2:state": JSON.stringify({ building: "Atomium", level: 33 }),
+      "cipher:w:erfunden:state": "{}"
+    };
+    await mitAnhang(page, welten);
+    await uebernehmen(page);
+    await expect(page.locator("#worldName")).toHaveText("Brisgard");
+    await expect(page.locator("#level")).toHaveValue("33");
+    expect(await page.evaluate(() => localStorage.getItem("cipher:w:erfunden:state"))).toBeNull();
+
+    await speicherSetzen(page, { "cipher:state": JSON.stringify({ name: "Schon hier" }) });
+    await page.goto("/index.html#umzug=" + encodeURIComponent(JSON.stringify({ v: 1, d: welten })));
+    await uebernehmen(page);
+    expect(await page.evaluate(() => localStorage.getItem("cipher:world"))).toBeNull();
+  });
+});
+
+test("beschaedigter Speicher: cipher startet trotzdem", async ({ page }) => {
+  const fehler = [];
+  page.on("pageerror", (error) => fehler.push(error.message));
+  for (const wert of ["null", "[]", "3", "\"x\"", "{}"]) {
+    const eintraege = {};
+    for (const key of ["state", "costs", "favorites", "collection", "shorts", "world", "totals", "p1"]) {
+      eintraege["cipher:" + key] = wert;
+    }
+    await speicherSetzen(page, eintraege);
+    await page.goto("/index.html");
+    await expect(page.locator("#rows tr"), wert).toHaveCount(5);
+  }
+  expect(fehler).toEqual([]);
 });

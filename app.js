@@ -168,13 +168,25 @@
 
   // ----------------------------------------------------------------- Speicher
 
+  /**
+   * Einen Eintrag lesen. Passt seine Form nicht zur Vorgabe — null, Text oder
+   * Liste, wo ein Objekt stehen muss —, gilt die Vorgabe. Ein einziges
+   * gespeichertes "null" liess cipher sonst bei jedem Aufruf abstuerzen.
+   */
   function read(key, fallback) {
     try {
       var raw = window.localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
+      var value = raw ? JSON.parse(raw) : null;
+      if (value === null) return fallback;
+      return fallback === null || sameShape(value, fallback) ? value : fallback;
     } catch (error) {
       return fallback;
     }
+  }
+
+  /** Ob beides Listen oder beides einfache Objekte sind. */
+  function sameShape(value, model) {
+    return typeof value === "object" && value !== null && Array.isArray(value) === Array.isArray(model);
   }
 
   function write(key, value) {
@@ -223,50 +235,98 @@
   var MOVE_LIMIT = 500000;
 
   /**
-   * Daten von der alten Adresse uebernehmen.
+   * Daten von der alten Adresse aus dem Link lesen.
    *
    * cipher lief zuerst unter cipher-calc.netlify.app. Browser trennen den
    * Speicher je Adresse; umzug.js haengt ihn dort beim Weiterleiten hinter
-   * "#umzug=". Hier wird er einmal uebernommen und der Anhang sofort aus
-   * der Adresse entfernt — er soll weder in Lesezeichen noch beim Teilen
-   * landen.
+   * "#umzug=". Der Anhang wird sofort aus der Adresse entfernt — er soll
+   * weder in Lesezeichen noch beim Teilen landen.
    *
-   * Nur bekannte Schluessel und nur, wo hier noch nichts steht: wer die neue
-   * Adresse schon benutzt hat, behaelt seinen Stand. Die Werte laufen danach
-   * durch dieselben Pruefungen wie alles, was aus dem Speicher kommt.
-   * @returns {boolean} ob etwas uebernommen wurde
+   * Uebernommen wird hier noch nichts: So einen Link kann jeder bauen, etwa
+   * mit falschen Kosten, die dann als selbst eingetragen dastuenden. Darum
+   * fragt cipher erst nach (askForMove).
+   *
+   * Mit kommen nur bekannte Schluessel in passender Form und nur, wo hier
+   * noch nichts steht: wer die neue Adresse schon benutzt hat, behaelt seinen
+   * Stand. Die Welten kommen nur als Ganzes mit, wenn hier noch gar kein
+   * Stand liegt — sonst bekaeme der hiesige Stand einen fremden Weltnamen.
+   * @returns {Object<string, string>|null} Schluessel und Rohtext, oder null
    */
-  function importMovedStorage() {
+  function readMovedStorage() {
     var match = /^#umzug=(.*)$/.exec(window.location.hash);
-    if (!match) return false;
+    if (!match) return null;
     try {
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
     } catch (error) { /* Dann bleibt der Anhang stehen — schadet nicht. */ }
-    if (match[1].length > MOVE_LIMIT) return false;
+    if (match[1].length > MOVE_LIMIT) return null;
 
     var payload;
-    try { payload = JSON.parse(decodeURIComponent(match[1])); } catch (error) { return false; }
-    if (!payload || payload.v !== 1 || !payload.d || typeof payload.d !== "object") return false;
+    try { payload = JSON.parse(decodeURIComponent(match[1])); } catch (error) { return null; }
+    if (!payload || payload.v !== 1 || !payload.d || typeof payload.d !== "object") return null;
 
-    var known = Object.keys(KEY).map(function (name) { return KEY[name]; })
-      .concat(Object.keys(LEGACY_KEY).map(function (name) { return LEGACY_KEY[name]; }));
-    var moved = false;
-    known.forEach(function (key) {
-      var value = payload.d[key];
-      if (typeof value !== "string") return;
-      try { JSON.parse(value); } catch (error) { return; }
-      try {
-        if (window.localStorage.getItem(key) !== null) return;
-        window.localStorage.setItem(key, value);
-        moved = true;
-      } catch (error) { /* Speicher gesperrt — dann eben nicht. */ }
+    var known = {};
+    Object.keys(KEY).forEach(function (name) { known[KEY[name]] = {}; });
+    Object.keys(LEGACY_KEY).forEach(function (name) { known[LEGACY_KEY[name]] = {}; });
+    known[KEY.favorites] = known[KEY.collection] = [];
+
+    var found = {};
+    try {
+      if (window.localStorage.getItem(KEY.state) === null && window.localStorage.getItem(WORLD_KEY) === null) {
+        known[WORLD_KEY] = {};
+        WORLDS.forEach(function (entry) {
+          known[worldPrefix(entry.id) + "state"] = {};
+          known[worldPrefix(entry.id) + "favorites"] = known[worldPrefix(entry.id) + "collection"] = [];
+        });
+      }
+      Object.keys(known).forEach(function (key) {
+        var value = payload.d[key];
+        if (typeof value !== "string" || window.localStorage.getItem(key) !== null) return;
+        try {
+          if (sameShape(JSON.parse(value), known[key])) found[key] = value;
+        } catch (error) { /* unlesbar — dann ohne diesen Eintrag */ }
+      });
+    } catch (error) { return null; /* Speicher gesperrt */ }
+    return Object.keys(found).length ? found : null;
+  }
+
+  /**
+   * Fragen, ob die Daten aus dem Link uebernommen werden sollen. Nach dem Ja
+   * laedt die Seite neu: Der Start liest dann alles aus dem Speicher und
+   * prueft es wie immer.
+   */
+  function askForMove(found) {
+    var dialog = $("move");
+    var name = "";
+    try { name = JSON.parse(found[KEY.state] || "{}").name; } catch (error) { /* ohne Namen */ }
+    $("moveWhat").textContent = typeof name === "string" && name.trim()
+      ? "Der Link bringt gespeicherte Daten von „" + name.trim().slice(0, 40) + "“ mit."
+      : "Der Link bringt gespeicherte Daten mit.";
+    $("moveYes").addEventListener("click", function () {
+      Object.keys(found).forEach(function (key) {
+        try { window.localStorage.setItem(key, found[key]); } catch (error) { /* Speicher voll oder gesperrt */ }
+      });
+      // Ueberlebt das Neuladen, landet aber weder in der Adresse noch im Speicher.
+      try { window.history.replaceState({ cipherMoved: true }, ""); } catch (error) { /* dann ohne Meldung */ }
+      window.location.reload();
     });
-    return moved;
+    $("moveNo").addEventListener("click", function () { dialog.close(); });
+    dialog.addEventListener("close", function () {
+      document.documentElement.classList.remove("picker-open");
+    });
+    document.documentElement.classList.add("picker-open");
+    dialog.showModal();
+    $("moveNo").focus();
+  }
+
+  /** Nach dem Uebernehmen einmal Bescheid sagen. */
+  function confirmMove() {
+    if (!window.history.state || !window.history.state.cipherMoved) return;
+    window.history.replaceState(null, "");
+    toast("Deine Daten von der alten Adresse sind übernommen.");
   }
 
   // ------------------------------------------------------------------ Zustand
 
-  var movedIn = importMovedStorage();
   migrateLegacyStorage();
 
   // ------------------------------------------------------------------ Welten
@@ -3844,5 +3904,7 @@
   greetConsole();
   renderCollection();
   render();
-  if (movedIn) toast("Deine Daten von der alten Adresse sind übernommen.");
+  confirmMove();
+  var moved = readMovedStorage();
+  if (moved) askForMove(moved);
 })(window, document);

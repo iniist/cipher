@@ -6,7 +6,8 @@
  * Werte, Sammlung, Einstellungen), saehe die neue Adresse nie. Darum liest
  * dieses Skript die cipher-Eintraege und haengt sie beim Weiterleiten hinter
  * das "#" der neuen Adresse. Der Teil hinter dem "#" wird nie an einen Server
- * geschickt; app.js uebernimmt ihn dort und entfernt ihn sofort wieder.
+ * geschickt; app.js entfernt ihn dort sofort, fragt nach und
+ * uebernimmt ihn erst nach einem Ja.
  *
  * Mitgenommen wird nur zur Startseite. Der Rundgang und die Rechtsseiten
  * werten nichts aus; wer dort landet, nimmt die Daten beim naechsten Aufruf

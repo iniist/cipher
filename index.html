@@ -567,6 +567,23 @@
   </div>
 </dialog>
 
+<!-- Nachfrage, wenn ein Link gespeicherte Daten mitbringt (umzug.js). -->
+<dialog class="picker settings" id="move" aria-labelledby="moveTitle" aria-describedby="moveWhat moveNote">
+  <div class="picker-sheet">
+    <div class="picker-head">
+      <h2 id="moveTitle">Daten übernehmen?</h2>
+    </div>
+    <div class="settings-body move-body">
+      <p id="moveWhat"></p>
+      <p id="moveNote">Übernimm sie nur, wenn du gerade von der alten Adresse cipher-calc.netlify.app kommst. Was hier schon gespeichert ist, bleibt, und unter der alten Adresse geht nichts verloren.</p>
+      <div class="move-actions">
+        <button type="button" class="support-go" id="moveNo">Nicht übernehmen</button>
+        <button type="button" class="name-go" id="moveYes">Übernehmen</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
 <footer class="site-foot">
   <hr>
   <p><strong>Ohne Gewähr.</strong> cipher rechnet nach bestem Wissen, kann sich aber irren — durch veraltete Daten, Spielbalance-Änderungen oder schlicht einen Fehler. Alle Angaben sind unverbindlich, eine Haftung für Richtigkeit, Vollständigkeit und Aktualität ist ausgeschlossen. Im Zweifel gilt immer das, was das Spiel anzeigt.</p>
