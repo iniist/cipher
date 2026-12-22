@@ -60,9 +60,9 @@ test("über der Tabelle fragt cipher nach den Gesamt-FP", async ({ page }) => {
   await page.reload();
   await expect(page.locator("#note")).toContainText("10.300.000 FP auf dieser Stufe von dir");
   await page.click("#resetInput");
-  await expect(page.locator("#inputTotal")).toHaveValue("10300000");
+  await expect(page.locator("#inputTotal")).toHaveValue("10.300.000");
   await expect(page.locator("#inputTotal")).toBeFocused();
-  await page.fill("#inputTotal", "10300001");
+  await page.fill("#inputTotal", "10.300.001 FP");
   await page.keyboard.press("Enter");
   await expect(page.locator("#sumTotal")).toHaveAttribute("data-value", "10300001");
 
