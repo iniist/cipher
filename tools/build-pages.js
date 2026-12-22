@@ -107,7 +107,6 @@ function levelPlan(building, level) {
   const plan = Calc.buildPlan({
     total,
     rewards,
-    p1: rewards[0],
     factor: gold ? GOLD_FACTOR : FACTOR,
     enabled: rewards.map(() => true)
   });
