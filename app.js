@@ -1022,6 +1022,8 @@
     revealTheme(function () {
       document.documentElement.dataset.theme = theme;
       syncThemeColor();
+      // Im Kontrastmodus sind die Rahmen dicker und die Reihen hoeher.
+      measureFavoriteRow();
       document.querySelectorAll(".modes button").forEach(function (button) {
         button.setAttribute("aria-pressed", String(button.dataset.mode === theme));
       });
@@ -1857,7 +1859,9 @@
 
     var start = performance.now();
     function frame(now) {
-      var progress = Math.min(1, (now - start) / 380);
+      // Der Zeitstempel des Bildes kann vor `start` liegen. Ohne die Grenze
+      // nach unten zaehlte das erste Bild rueckwaerts, bis unter null.
+      var progress = Math.max(0, Math.min(1, (now - start) / 380));
       var eased = 1 - Math.pow(1 - progress, 3);
       element.textContent = formatNumber(Math.round(from + (target - from) * eased));
       if (progress < 1 && Number(element.dataset.value) === target) requestAnimationFrame(frame);
@@ -3058,7 +3062,19 @@
     }).join("");
 
     $("favs").hidden = favorites.length === 0;
+    measureFavoriteRow();
     revealCurrentFavorite(order.indexOf(current));
+  }
+
+  /**
+   * Wie hoch eine Reihe wirklich ist. Die feste Zahl in styles.css stimmt
+   * nur bei normaler Schrift: Stellt jemand am Telefon groessere ein, wachsen
+   * die Chips, und die dritte Reihe war unten angeschnitten.
+   */
+  function measureFavoriteRow() {
+    var list = $("favList");
+    var height = list.firstElementChild ? list.firstElementChild.getBoundingClientRect().height : 0;
+    if (height > 0) list.style.setProperty("--fav-row", Math.ceil(height * 10) / 10 + "px");
   }
 
   /**
@@ -3490,6 +3506,7 @@
     });
 
     $("favSave").addEventListener("click", toggleFavorite);
+    window.addEventListener("resize", measureFavoriteRow);
     $("undoButton").addEventListener("click", undoDrop);
     $("undoClose").addEventListener("click", function () {
       forgetDropped();

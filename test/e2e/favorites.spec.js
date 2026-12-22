@@ -379,3 +379,52 @@ test.describe("Alphabetisch sortiert", () => {
     await expect(page.locator(".fav-go")).toHaveText(["Die Arche 80", "Kolosseum 12", "Notre Dame 42"]);
   });
 });
+
+test("drei Reihen stehen ganz da, auch bei groesserer Schrift und dickeren Rahmen", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/index.html");
+  await page.evaluate(() => localStorage.setItem("cipher:favorites", JSON.stringify(
+    ["The_Arc", "Atomium", "Notre_Dame", "Observatory", "Colosseum", "Seed_Vault", "Arctic_Orangery",
+      "Himeji_Castle", "The_Kraken", "Alcatraz"].map((id) => ({ id, level: 50 })))));
+  await page.reload();
+  const pruefen = async () => {
+    const mass = await page.evaluate(() => {
+      const liste = document.getElementById("favList").getBoundingClientRect();
+      const reihen = [...new Set(Array.from(document.querySelectorAll("#favList li"),
+        (li) => li.getBoundingClientRect().bottom))].sort((a, b) => a - b);
+      return { ende: liste.bottom, dritte: reihen[2], vierte: reihen[3] };
+    });
+    expect(mass.dritte).toBeLessThanOrEqual(mass.ende + 0.2);
+    expect(mass.vierte).toBeGreaterThan(mass.ende);
+  };
+  await pruefen();
+  // Wie die Schriftgroesse des Telefons: groesser, ohne dass styles.css es weiss.
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "19px";
+    window.dispatchEvent(new Event("resize"));
+  });
+  await pruefen();
+  await page.evaluate(() => document.querySelector('[data-mode="contrast"]').click());
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "contrast");
+  await pruefen();
+});
+
+test("beim Zaehlen blitzt keine falsche Zahl auf", async ({ page }) => {
+  await page.goto("/index.html");
+  await expect(page.locator("#rows tr").first()).toBeVisible();
+  const erste = await page.evaluate(() => {
+    // Ein Bild, dessen Zeitstempel vor dem Start liegt — so liefert ihn der
+    // Browser, wenn der Tipp mitten in ein Bild faellt.
+    const echt = window.requestAnimationFrame;
+    let bild = null;
+    window.requestAnimationFrame = (rueckruf) => { bild = bild || rueckruf; return 0; };
+    document.getElementById("levelUp").click();
+    // Zuerst zaehlt die grosse Zahl im gruenen Kasten.
+    const lump = document.getElementById("lumpValue");
+    const davor = lump.textContent;
+    bild(performance.now() - 200);
+    window.requestAnimationFrame = echt;
+    return { davor, danach: lump.textContent };
+  });
+  expect(erste.danach).toBe(erste.davor);
+});
