@@ -7,6 +7,14 @@
  * gerade liest.
  */
 
+/* Eigene Angaben statt fonts.css: Mit "swap" wird der Text nach dem Sprung zu
+   einem Abschnitt noch kuerzer, und dessen Ueberschrift rutscht aus dem Bild.
+   "optional" tauscht nie nachtraeglich; das Vorladen im HTML sorgt dafuer,
+   dass die Schrift trotzdem meist rechtzeitig da ist. */
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 400; font-display: optional; src: url("./fonts/barlow-semi-condensed-latin-400-normal.woff2") format("woff2") }
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 600; font-display: optional; src: url("./fonts/barlow-semi-condensed-latin-600-normal.woff2") format("woff2") }
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 700; font-display: optional; src: url("./fonts/barlow-semi-condensed-latin-700-normal.woff2") format("woff2") }
+
 html { scroll-behavior: smooth }
 
 :root { --bar: 54px }

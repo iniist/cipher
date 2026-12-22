@@ -30,8 +30,11 @@ test("die Sprungleiste klebt oben und verdeckt die Ueberschrift nicht", async ({
     const heading = page.locator(`#${id}Title`);
     await expect(heading).toBeInViewport();
     await expect.poll(async () => Math.abs((await page.locator(".jump").boundingBox()).y)).toBeLessThan(1);
-    const bar = await page.locator(".jump").boundingBox();
-    expect((await heading.boundingBox()).y).toBeGreaterThanOrEqual(bar.y + bar.height);
+    // Gemessen wird, wo die Ueberschrift zur Ruhe kommt: die Seite scrollt weich.
+    await expect.poll(async () => {
+      const bar = await page.locator(".jump").boundingBox();
+      return (await heading.boundingBox()).y - (bar.y + bar.height);
+    }).toBeGreaterThanOrEqual(0);
   }
 });
 
@@ -73,6 +76,21 @@ test("das Beispiel mit fuenf Plaetzen stimmt mit dem Rechner ueberein", async ({
 test("das Beispiel mit Ben geht auf", () => {
   const plan = Calc.buildPlan({ total: 1000, rewards: [200, 0, 0, 0, 0], factor: 190, enabled: [true, false, false, false, false] });
   expect([plan.rows[0].secure, plan.rows[0].contribution, plan.ownShare]).toEqual([240, 380, 620]);
+});
+
+test("der Sprung von aussen trifft den Abschnitt auch, wenn die Schrift spaet kommt", async ({ page }) => {
+  await page.route("**/*.woff2", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    await route.continue();
+  });
+  const schrift = page.waitForResponse("**/*400-normal.woff2");
+  await page.goto("/foerdern#sichern");
+  await (await schrift).finished();
+  await page.waitForTimeout(500);
+  const bar = await page.locator(".jump").boundingBox();
+  const heading = await page.locator("#sichernTitle").boundingBox();
+  expect(heading.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+  await expect(page.locator("#sichernTitle")).toBeInViewport();
 });
 
 test("ohne Skript steht alles da, und die Leiste klebt trotzdem", async ({ browser }) => {
