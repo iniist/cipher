@@ -957,8 +957,8 @@
     revealTheme(function () {
       document.documentElement.dataset.theme = theme;
       syncThemeColor();
-      // Im Kontrastmodus sind die Rahmen dicker und die Reihen hoeher.
-      measureFavoriteRow();
+      // Im Kontrastmodus sind die Rahmen dicker und die Chips breiter.
+      foldFavorites();
       document.querySelectorAll(".modes button").forEach(function (button) {
         button.setAttribute("aria-pressed", String(button.dataset.mode === theme));
       });
@@ -2827,36 +2827,57 @@
     }).join("");
 
     $("favs").hidden = favorites.length === 0;
-    measureFavoriteRow();
-    revealCurrentFavorite(order.indexOf(current));
+    foldFavorites();
   }
 
-  /**
-   * Wie hoch eine Reihe wirklich ist. Die feste Zahl in styles.css stimmt
-   * nur bei normaler Schrift: Stellt jemand am Telefon groessere ein, wachsen
-   * die Chips, und die dritte Reihe war unten angeschnitten.
-   */
-  function measureFavoriteRow() {
-    var list = $("favList");
-    var height = list.firstElementChild ? list.firstElementChild.getBoundingClientRect().height : 0;
-    if (height > 0) list.style.setProperty("--fav-row", Math.ceil(height * 10) / 10 + "px");
-  }
+  /** Ob die Favoriten ganz aufgeklappt sind. Nach dem Laden immer zu. */
+  var favsOpen = false;
+
+  /** Der Knopf am Ende der Liste, "+ 6 weitere" oder "weniger". */
+  var favMore = document.createElement("li");
+  favMore.className = "fav-more";
+  favMore.innerHTML = '<button type="button" id="favMore" aria-controls="favList"></button>';
 
   /**
-   * Die Favoritenliste zeigt nur drei Reihen. Steht der aktive Eintrag
-   * (index: seine Position in der Anzeige) darunter, wird er hereingeholt — ohne die Seite selbst zu scrollen,
-   * darum von Hand statt ueber scrollIntoView.
+   * Zeigt nur so viele Favoriten, wie samt Knopf in die erlaubten Reihen
+   * passen (--fav-rows in styles.css). Gemessen statt gezaehlt, weil Namen,
+   * Schriftgroesse und Theme die Breite bestimmen. Der aktive Eintrag bleibt
+   * immer stehen: Er sagt, womit gerade gerechnet wird.
    */
-  function revealCurrentFavorite(index) {
-    if (index < 0) return;
+  function foldFavorites() {
     var list = $("favList");
-    var entry = list.children[index];
-    if (!entry) return;
+    var entries = Array.prototype.slice.call(list.querySelectorAll("li:not(.fav-more)"));
+    var limit = Number(getComputedStyle(list).getPropertyValue("--fav-rows"));
+    var tooMany = function () {
+      var tops = {};
+      Array.prototype.forEach.call(list.children, function (item) {
+        if (!item.hidden) tops[item.offsetTop] = true;
+      });
+      return Object.keys(tops).length > limit;
+    };
 
-    var top = entry.offsetTop - list.offsetTop;
-    var bottom = top + entry.offsetHeight;
-    if (top < list.scrollTop) list.scrollTop = top;
-    else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+    entries.forEach(function (entry) { entry.hidden = false; });
+    favMore.hidden = true;
+    if (!tooMany()) {
+      favMore.remove();
+      return;
+    }
+
+    // Nur einhaengen, wenn er fehlt: Umhaengen naehme ihm den Fokus.
+    if (favMore.parentNode !== list) list.appendChild(favMore);
+    favMore.hidden = false;
+    var button = favMore.firstChild;
+    button.setAttribute("aria-expanded", String(favsOpen));
+    button.textContent = "weniger";
+    if (favsOpen) return;
+
+    var hiddenCount = 0;
+    for (var i = entries.length - 1; i >= 0 && (hiddenCount === 0 || tooMany()); i--) {
+      if (entries[i].getAttribute("aria-current")) continue;
+      entries[i].hidden = true;
+      hiddenCount++;
+      button.textContent = "+ " + hiddenCount + (hiddenCount === 1 ? " weiterer" : " weitere");
+    }
   }
 
   /** Einen Eintrag an den Anfang der Liste stellen und das speichern. */
@@ -3271,7 +3292,9 @@
     });
 
     $("favSave").addEventListener("click", toggleFavorite);
-    window.addEventListener("resize", measureFavoriteRow);
+    window.addEventListener("resize", foldFavorites);
+    // Mit der Ersatzschrift gemessen, passt die Aufteilung danach nicht mehr.
+    if (document.fonts) document.fonts.ready.then(foldFavorites);
     $("undoButton").addEventListener("click", undoDrop);
     $("undoClose").addEventListener("click", function () {
       forgetDropped();
@@ -3282,6 +3305,12 @@
     $("favList").addEventListener("click", function (event) {
       var button = event.target.closest("button");
       if (!button) return;
+
+      if (button.id === "favMore") {
+        favsOpen = !favsOpen;
+        foldFavorites();
+        return;
+      }
 
       if (button.dataset.load != null) {
         var entry = favorites[Number(button.dataset.load)];

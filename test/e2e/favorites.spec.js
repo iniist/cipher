@@ -122,7 +122,7 @@ test("die Liste wird bei zwoelf Eintraegen gedeckelt", async ({ page }) => {
     await page.locator("#building").selectOption(id, { force: true });
     await page.click("#favSave");
   }
-  await expect(favEntries(page)).toHaveCount(12);
+  await expect(page.locator("#favList .fav-go")).toHaveCount(12);
   // Der neueste steht vorne, die zwei aeltesten sind herausgefallen
   const shown = await page.locator(".fav-go").evaluateAll((buttons) => buttons.map((b) => b.textContent));
   const names = await page.locator("#building option").evaluateAll((options) =>
@@ -380,33 +380,37 @@ test.describe("Alphabetisch sortiert", () => {
   });
 });
 
-test("drei Reihen stehen ganz da, auch bei groesserer Schrift und dickeren Rahmen", async ({ page }) => {
+test("es bleiben drei Reihen samt Knopf, auch bei groesserer Schrift und in jedem Theme", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/index.html");
   await page.evaluate(() => localStorage.setItem("cipher:favorites", JSON.stringify(
     ["The_Arc", "Atomium", "Notre_Dame", "Observatory", "Colosseum", "Seed_Vault", "Arctic_Orangery",
       "Himeji_Castle", "The_Kraken", "Alcatraz"].map((id) => ({ id, level: 50 })))));
   await page.reload();
-  const pruefen = async () => {
-    const mass = await page.evaluate(() => {
-      const liste = document.getElementById("favList").getBoundingClientRect();
-      const reihen = [...new Set(Array.from(document.querySelectorAll("#favList li"),
-        (li) => li.getBoundingClientRect().bottom))].sort((a, b) => a - b);
-      return { ende: liste.bottom, dritte: reihen[2], vierte: reihen[3] };
+  const pruefen = async (wo) => {
+    const { reihen, versteckt, knopf } = await page.evaluate(() => {
+      const alle = [...document.querySelectorAll("#favList li")];
+      return {
+        reihen: new Set(alle.filter((li) => !li.hidden).map((li) => li.offsetTop)).size,
+        versteckt: alle.filter((li) => li.hidden).length,
+        knopf: document.getElementById("favMore").textContent
+      };
     });
-    expect(mass.dritte).toBeLessThanOrEqual(mass.ende + 0.2);
-    expect(mass.vierte).toBeGreaterThan(mass.ende);
+    expect(reihen, wo).toBe(3);
+    expect(knopf, wo).toBe(`+ ${versteckt} weitere`);
   };
-  await pruefen();
+  await pruefen("normal");
   // Wie die Schriftgroesse des Telefons: groesser, ohne dass styles.css es weiss.
   await page.evaluate(() => {
     document.documentElement.style.fontSize = "19px";
     window.dispatchEvent(new Event("resize"));
   });
-  await pruefen();
-  await page.evaluate(() => document.querySelector('[data-mode="contrast"]').click());
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "contrast");
-  await pruefen();
+  await pruefen("groessere Schrift");
+  for (const theme of ["dark", "light", "contrast", "writer", "space", "forge", "night"]) {
+    await page.evaluate((mode) => document.querySelector(`[data-mode="${mode}"]`).click(), theme);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await pruefen(theme);
+  }
 });
 
 test("beim Zaehlen blitzt keine falsche Zahl auf", async ({ page }) => {
