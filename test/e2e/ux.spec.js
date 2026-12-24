@@ -109,64 +109,65 @@ test.describe("Favoritenliste", () => {
     await seedFavorites(page, FULL_LIST);
     const fullHeight = await page.locator(".panel").first().evaluate((el) => el.offsetHeight);
 
-    await expect(page.locator("#favList li")).toHaveCount(12);
-    // Drei Reihen plus Beschriftung und Abstände messen 146px, ohne Deckel
-    // wären es 252px. Die Schwelle trennt beides, statt nur „nicht riesig“
+    await expect(page.locator("#favList .fav-go")).toHaveCount(12);
+    // Drei Reihen plus Beschriftung und Abstände messen 146px, aufgeklappt
+    // wären es über 250px. Die Schwelle trennt beides, statt nur „nicht riesig“
     // zu prüfen.
     expect(fullHeight - emptyHeight).toBeLessThan(160);
-
-    const scrollable = await page.locator("#favList").evaluate((el) => el.scrollHeight > el.clientHeight + 1);
-    expect(scrollable, "die Liste muss scrollbar sein").toBe(true);
   });
 
-  test("drei Reihen passen in jedem Theme vollständig hinein", async ({ page }) => {
-    await page.setViewportSize({ width: 430, height: 900 });
+  test("ein Knopf nennt die Zahl der übrigen und klappt sie auf und zu", async ({ page }) => {
+    await page.setViewportSize({ width: 380, height: 900 });
     await seedFavorites(page, FULL_LIST);
+    const chips = page.locator("#favList .fav-go");
+    const more = page.locator("#favMore");
 
-    for (const theme of ["dark", "light", "contrast", "writer", "space", "forge", "night"]) {
-      await themaWaehlen(page, theme);
-      // Der Wechsel laeuft als Uebergang: erst messen, wenn das Theme steht.
-      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    const shown = await chips.filter({ visible: true }).count();
+    expect(shown).toBeLessThan(12);
+    await expect(more).toHaveText(`+ ${12 - shown} weitere`);
+    await expect(more).toHaveAttribute("aria-expanded", "false");
 
-      const fit = await page.locator("#favList").evaluate((list) => {
-        const rows = [...list.children].reduce((groups, entry) => {
-          (groups[entry.offsetTop] = groups[entry.offsetTop] || []).push(entry);
-          return groups;
-        }, {});
-        const tops = Object.keys(rows).map(Number).sort((a, b) => a - b);
-        const third = rows[tops[2]];
-        return {
-          rowCount: tops.length,
-          thirdRowBottom: Math.max(...third.map((e) => e.offsetTop + e.offsetHeight)) - tops[0],
-          visible: list.clientHeight
-        };
-      });
+    await more.press("Enter");
+    await expect(chips.filter({ visible: true })).toHaveCount(12);
+    await expect(more).toHaveText("weniger");
+    await expect(more).toHaveAttribute("aria-expanded", "true");
+    await expect(more, "der Fokus bleibt auf dem Knopf").toBeFocused();
 
-      // Im Kontrastmodus sind die Rahmen dicker; mit einem glatten Deckel
-      // von 2rem je Reihe wurde die dritte hier angeschnitten.
-      expect(fit.rowCount, `${theme}: mehr als drei Reihen zum Prüfen`).toBeGreaterThan(3);
-      expect(fit.thirdRowBottom, `${theme}: dritte Reihe abgeschnitten`)
-        .toBeLessThanOrEqual(fit.visible);
-    }
+    await more.press("Enter");
+    await expect(chips.filter({ visible: true })).toHaveCount(shown);
+    await expect(more).toBeFocused();
   });
 
-  test("der aktive Favorit wird in den sichtbaren Bereich geholt", async ({ page }) => {
-    await page.setViewportSize({ width: 430, height: 900 });
+  test("ein aufgeklappter Favorit lässt sich laden", async ({ page }) => {
+    await page.setViewportSize({ width: 380, height: 900 });
     await seedFavorites(page, FULL_LIST);
-
-    // Der letzte Eintrag liegt unterhalb der drei sichtbaren Reihen.
     const last = FULL_LIST[FULL_LIST.length - 1];
-    await page.locator("#building").selectOption(last.id, { force: true });
-    await page.fill("#level", String(last.level));
-    await page.locator("#level").blur();
 
-    const visible = await page.locator("#favList").evaluate((list) => {
-      const entry = list.querySelector('li[aria-current="true"]');
-      if (!entry) return null;
-      const top = entry.offsetTop - list.offsetTop;
-      return top >= list.scrollTop - 1 && top + entry.offsetHeight <= list.scrollTop + list.clientHeight + 1;
-    });
-    expect(visible, "der aktive Eintrag muss sichtbar sein").toBe(true);
+    await page.locator("#favMore").click();
+    await page.locator("#favList .fav-go").last().click();
+    await expect(page.locator("#building")).toHaveValue(last.id);
+    await expect(page.locator("#level")).toHaveValue(String(last.level));
+  });
+
+  test("ohne Überlauf gibt es keinen Knopf", async ({ page }) => {
+    await page.setViewportSize({ width: 380, height: 900 });
+    await seedFavorites(page, FULL_LIST.slice(0, 2));
+    await expect(page.locator("#favList .fav-go").filter({ visible: true })).toHaveCount(2);
+    await expect(page.locator("#favMore")).toHaveCount(0);
+  });
+
+  test("der aktive Favorit bleibt auch zugeklappt sichtbar", async ({ page }) => {
+    await page.setViewportSize({ width: 380, height: 900 });
+    await seedFavorites(page, FULL_LIST);
+
+    const last = FULL_LIST[FULL_LIST.length - 1];
+    await expect(page.locator("#favList .fav-go").last()).toBeHidden();
+    await page.locator("#building").selectOption(last.id, { force: true });
+
+    const active = page.locator('#favList li[aria-current="true"]');
+    await expect(active.locator("b")).toHaveText(String(last.level));
+    await expect(active).toBeVisible();
+    await expect(page.locator("#favMore")).toContainText("weitere");
   });
 });
 

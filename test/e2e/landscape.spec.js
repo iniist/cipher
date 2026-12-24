@@ -113,11 +113,9 @@ test.describe("Gemerktes im Querformat", () => {
     "Lighthouse_of_Alexandria", "Deal_Castle", "Cathedral_of_Aachen", "Galata_Tower"]
     .map((id, index) => ({ id, level: 10 + index }));
 
-  /** Wie viele Chipreihen tatsächlich sichtbar sind. */
-  const visibleRows = (page) => page.locator("#favList").evaluate((list) => {
-    const tops = [...new Set([...list.children].map((e) => e.offsetTop))].sort((a, b) => a - b);
-    return tops.filter((top) => top - tops[0] + list.children[0].offsetHeight <= list.clientHeight + 1).length;
-  });
+  /** Wie viele Chipreihen zu sehen sind. */
+  const visibleRows = (page) => page.locator("#favList").evaluate((list) =>
+    new Set([...list.children].filter((e) => !e.hidden).map((e) => e.offsetTop)).size);
 
   test("quer bekommt der Streifen zwei Reihen statt drei", async ({ page }) => {
     await page.goto("/index.html");
@@ -133,9 +131,8 @@ test.describe("Gemerktes im Querformat", () => {
     expect(await visibleRows(page), "quer zwei Reihen").toBe(2);
 
     // Gekürzt, nicht verloren: der Rest ist weiterhin erreichbar.
-    const scrollable = await page.locator("#favList")
-      .evaluate((el) => el.scrollHeight > el.clientHeight + 1);
-    expect(scrollable).toBe(true);
+    await page.locator("#favMore").click();
+    await expect(page.locator("#favList .fav-go").filter({ visible: true })).toHaveCount(9);
   });
 
   test("quer bleibt die Seite trotz Gemerktem unter vier Bildschirmen", async ({ page }) => {

@@ -989,26 +989,20 @@ html.picker-open { overflow: hidden; scrollbar-gutter: stable }
 .fav-save[aria-pressed="true"] svg { fill: currentColor }
 :root[data-theme="contrast"] .fav-save[aria-pressed="true"] { color: #000; border-color: #000 }
 
-/* Bei voller Liste wuchs das Panel um rund 400px und schob den Foerderplan
-   aus dem Bild. Drei Reihen bleiben sichtbar, der Rest ist scrollbar — die
-   Hoehe ist damit unabhaengig von der Anzahl. */
+/* Die volle Liste schiebt den Foerderplan um rund 110px nach unten. Zu sehen
+   sind darum erst --fav-rows Reihen, den Rest klappt foldFavorites in app.js
+   auf. */
 .fav-list {
   list-style: none;
   display: flex; flex-wrap: wrap; gap: 6px;
   margin: 0; padding: 0;
-  max-height: calc(3 * var(--fav-row) + 2 * 6px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  /* Startwert, bis app.js nachgemessen hat (measureFavoriteRow). */
-  --fav-row: 30.6px;
+  --fav-rows: 3;
 }
-:root[data-theme="contrast"] .fav-list { --fav-row: 32.6px }
-/* Platz fuer den Rollbalken, damit er die Chips nicht ueberdeckt. */
-.fav-list { scrollbar-width: thin; padding-right: 2px }
 
 /* Gefuellt statt durchsichtig: die Faktor-Chips daneben sind Einstellungen,
    diese hier sind Sprungmarken. Gleiche Optik hiesse gleiche Bedeutung. */
 .fav-list li { display: flex; border: 1.5px solid var(--field-border); background: var(--field) }
+.fav-list li[hidden] { display: none }
 :root[data-theme="contrast"] .fav-list li { border-width: 2px }
 .fav-list li[aria-current="true"] { border-color: var(--gold) }
 
@@ -1031,6 +1025,13 @@ html.picker-open { overflow: hidden; scrollbar-gutter: stable }
 .fav-list li[aria-current="true"] .fav-go b { color: inherit }
 .fav-del { padding: 4px 7px; color: var(--dim); border-left: 1.5px solid var(--field-border); line-height: 1 }
 .fav-del:hover { color: var(--danger) }
+/* Gestrichelt und ohne Fuellung: kein Bauwerk, sondern der Weg zu den uebrigen. */
+.fav-list .fav-more { background: transparent; border-style: dashed; border-color: var(--frame) }
+.fav-more button {
+  font: inherit; font-weight: 600; font-size: .92rem;
+  background: transparent; color: var(--ink);
+  border: 0; padding: 4px 12px; cursor: pointer;
+}
 
 /* --------------------------------------------------------- Verteilbalken */
 
@@ -1564,7 +1565,7 @@ tr.taken td:not(:first-child):not(.pre) { opacity: .6 }
 
   /* Quer ist die Hoehe das Knappe, nicht die Breite: der Streifen bekommt
      zwei Reihen statt drei und gibt gut 36px an den Rest zurueck. */
-  .fav-list { max-height: calc(2 * var(--fav-row) + 6px) }
+  .fav-list { --fav-rows: 2 }
 
   /* Unter jedem Schritt steht die laufende Summe; die Zeilen geben dafuer
      etwas Polster ab, damit der Plan quer nicht hoeher wird als vorher. */
