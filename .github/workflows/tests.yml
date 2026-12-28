@@ -18,7 +18,7 @@ on:
     branches: [main]
 
 # Ein neuer Push auf denselben Zweig macht den laufenden Durchgang
-# ueberfluessig. Das spart Minuten, die auf einem privaten Repo zaehlen.
+# ueberfluessig.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -44,11 +44,15 @@ jobs:
         run: npm run test:unit
 
   browser:
-    name: Browsertests
-    # Fest auf 24.04: ubuntu-latest ist inzwischen 26.04, und dafuer bringt
-    # Playwright 1.56 kein Chromium mit ("does not support chromium on
-    # ubuntu26.04-x64"). Wieder auf latest, sobald Playwright es kann.
+    name: Browsertests ${{ matrix.teil }}/3
+    # Fest, damit ein neues Ubuntu die Tests nicht von selbst bricht: Es muss
+    # zur Playwright-Version passen.
     runs-on: ubuntu-24.04
+    strategy:
+      # Ein roter Teil soll die anderen nicht abbrechen, sonst fehlt das Bild.
+      fail-fast: false
+      matrix:
+        teil: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
 
@@ -65,12 +69,12 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Browsertests
-        run: npm run test:e2e
+        run: npm run test:e2e -- --shard=${{ matrix.teil }}/3
 
       - name: Bericht bei Fehlschlag sichern
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.teil }}
           path: playwright-report/
           retention-days: 7

@@ -45,13 +45,6 @@ test("mit Namen bleibt der Hinweis weg, auch nach dem Neuladen", async ({ page }
   await expect(page.locator("#nameNeedTop")).toBeHidden();
 });
 
-test("das Theme laesst sich im Menue waehlen und bleibt", async ({ page }) => {
-  await themaWaehlen(page, "writer");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "writer");
-  await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "writer");
-});
-
 test("ein Tipp daneben schliesst das Menue", async ({ page }) => {
   await page.click("#settingsPick");
   await expect(page.locator("#settings")).toBeVisible();

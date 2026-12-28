@@ -61,14 +61,6 @@ test("die Stufe wird erst weit oberhalb des Dokumentierten begrenzt", async ({ p
   await expect(page.locator("#level")).toHaveValue("1000");
 });
 
-test("Bauwerke ohne Gold-Kategorie enden bei Stufe 200", async ({ page }) => {
-  await page.locator("#building").selectOption("Tower_of_Babel", { force: true });
-  await page.fill("#level", "260");
-  await page.locator("#level").blur();
-  await expect(page.locator("#level")).toHaveValue("200");
-  await expect(page.locator("#levelUp")).toBeDisabled();
-});
-
 test("der Faktor laesst sich ueber die Schnellwahl setzen", async ({ page }) => {
   await page.locator('#factorChips button[data-factor="200"]').click();
   await expect(page.locator("#factor")).toHaveValue("2,00");

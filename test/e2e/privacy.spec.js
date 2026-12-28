@@ -1,33 +1,11 @@
 /**
  * Browsertests zu Datenschutz, Rechtstexten und Barrierefreiheit.
- * Der wichtigste Test hier ist der erste: cipher darf keine einzige
- * Anfrage an einen fremden Host stellen.
+ * Dass keine Anfrage an einen fremden Host geht, prueft devtools.spec.js.
  */
 const { test, expect } = require("@playwright/test");
 const { nameEintragen, themaWaehlen } = require("./menue");
 
 const PAGES = ["/index.html", "/kontakt.html", "/impressum.html", "/datenschutz.html", "/rundgang.html", "/foerdern.html"];
-
-test.describe("keine externen Anfragen", () => {
-  for (const path of PAGES) {
-    test(`${path} laedt ausschliesslich vom eigenen Host`, async ({ page, baseURL }) => {
-      const foreign = [];
-      page.on("request", (request) => {
-        const url = request.url();
-        if (!url.startsWith(baseURL) && !url.startsWith("data:") && !url.startsWith("blob:")) {
-          foreign.push(url);
-        }
-      });
-
-      await page.goto(path, { waitUntil: "networkidle" });
-      // Etwas herumklicken, damit auch spaet nachgeladene Dinge auffallen
-      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-      await page.waitForTimeout(300);
-
-      expect(foreign, `fremde Anfragen: ${foreign.join(", ")}`).toEqual([]);
-    });
-  }
-});
 
 test.describe("nichts wird gespeichert, bevor du etwas tust", () => {
   // Die Datenschutzerklaerung stuetzt die Speicherung auf § 25 Abs. 2 Nr. 2
@@ -36,7 +14,7 @@ test.describe("nichts wird gespeichert, bevor du etwas tust", () => {
   // legte jeder blosse Aufruf `cipher:state` an.
   for (const path of PAGES) {
     test(`${path} legt beim blossen Aufruf nichts an`, async ({ page }) => {
-      await page.goto(path, { waitUntil: "networkidle" });
+      await page.goto(path);
       await page.waitForTimeout(200);
       expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
     });

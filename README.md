@@ -100,8 +100,13 @@ npm run messlatte                  # jeden Betrag gegen test/messlatte.json prü
 
 `tools/serve.js` liefert dieselben Header und Weiterleitungen aus wie
 `netlify.toml`, die Browsertests laufen also gegen die Produktions-CSP.
-In CI (`.github/workflows/tests.yml`) laufen die Einheitentests bei jedem Push,
-die Browsertests bei Pull Requests und auf `main`.
+Beide Bildschirmgrößen durchläuft nur, was dort verschieden sein kann (Aufbau,
+Berührung), alles andere läuft einmal; die Listen stehen in
+`playwright.config.js`. `devtools.spec.js` lädt jede Seite mit offenen
+Chrome-DevTools und wird rot bei Fehlern, Warnungen, Issues, fremden Anfragen
+und springendem Layout.
+In CI (`.github/workflows/tests.yml`) laufen alle Tests bei Pull Requests und
+auf `main`, die Browsertests in drei Teilen nebeneinander.
 
 ```
 index.html          Die Anwendung

@@ -20,7 +20,7 @@ test("der Rechner verlinkt den Rundgang nur einmal, ganz unten im Footer", async
 });
 
 test("der Rundgang fuehrt zum Rechner und laedt alle Bilder", async ({ page }) => {
-  await page.goto("/rundgang.html", { waitUntil: "networkidle" });
+  await page.goto("/rundgang.html");
   // Sichtbar steht nur die Wortmarke; der Zusatz ist fuer Screenreader
   // und Suchmaschinen und darf die Optik nicht veraendern.
   await expect(page.locator("h1")).toHaveText(/^cipher — Förderrechner/);
@@ -28,15 +28,13 @@ test("der Rundgang fuehrt zum Rechner und laedt alle Bilder", async ({ page }) =
   // Auf die Startadresse, nicht auf /index.html: dort steht das canonical.
   await expect(page.locator('a.btn[href="./"]').first()).toBeVisible();
 
-  // Lazy geladene Bilder durch Scrollen anstossen, dann jedes pruefen.
-  const height = await page.evaluate(() => document.documentElement.scrollHeight);
-  for (let y = 0; y < height; y += 600) {
-    await page.evaluate((top) => window.scrollTo(0, top), y);
-    await page.waitForTimeout(30);
+  // Jedes einzeln ins Bild holen: Am Telefon stehen die Themes in einer
+  // Wischreihe, und was seitlich draussen liegt, laedt Chrome nicht vorab.
+  for (const image of await page.locator("img").all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((el) => el.complete && el.naturalWidth > 0),
+      await image.getAttribute("src")).toBe(true);
   }
-  await expect.poll(() => page.evaluate(() => Array.from(document.images)
-    .filter((image) => !image.complete || image.naturalWidth === 0)
-    .map((image) => image.getAttribute("src")))).toEqual([]);
 });
 
 test("ohne Bewegung steht alles sofort da", async ({ browser }) => {
@@ -61,7 +59,7 @@ test("ohne Skript ist nichts versteckt", async ({ browser }) => {
 });
 
 test("keine waagrechte Scrollleiste", async ({ page }) => {
-  await page.goto("/rundgang.html", { waitUntil: "networkidle" });
+  await page.goto("/rundgang.html");
   const [scroll, inner] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
   expect(scroll).toBeLessThanOrEqual(inner);
 });
