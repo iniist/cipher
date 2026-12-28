@@ -11,12 +11,12 @@ test("jeder Knopf oeffnet eine Mail mit Betreff und Vorlage", async ({ page }) =
     const feld = (name) => decodeURIComponent(new RegExp("[?&]" + name + "=([^&]*)").exec(url.search)[1]);
     return { an: url.protocol + url.pathname, betreff: feld("subject"), text: feld("body") };
   }));
-  expect(mails.map((mail) => mail.betreff)).toEqual(["cipher: Falscher Betrag", "cipher: Idee", "cipher: Nachricht"]);
+  expect(mails.map((mail) => mail.betreff)).toEqual(["cipher: Fehler", "cipher: Idee", "cipher: Nachricht"]);
   for (const mail of mails) {
     expect(mail.an).toBe("mailto:" + ADRESSE);
     expect(mail.text).toMatch(/^Hallo Daniel,\r\n/);
   }
-  for (const angabe of ["Bauwerk:", "Stufe", "Faktor:", "cipher zeigt:", "Im Spiel steht:"]) {
+  for (const angabe of ["Bauwerk und Stufe", "Gerät und Browser:", "Screenshot"]) {
     expect(mails[0].text).toContain(angabe);
   }
 });
