@@ -72,7 +72,7 @@ test("die Browserfarbe folgt dem Theme, auch nach dem Neuladen", async ({ page }
 
 test("auch Impressum und Datenschutz setzen die Browserfarbe des Themes", async ({ page }) => {
   await themaWaehlen(page, "night");
-  for (const seite of ["/impressum.html", "/datenschutz.html"]) {
+  for (const seite of ["/kontakt.html", "/impressum.html", "/datenschutz.html"]) {
     await page.goto(seite);
     await expect.poll(() => page.locator('meta[name="theme-color"]').getAttribute("content")).toBe("#0b0d10");
   }

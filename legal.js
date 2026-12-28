@@ -1,9 +1,9 @@
 /*!
- * cipher — Skript für Impressum und Datenschutz
+ * cipher — Skript für Kontakt, Impressum und Datenschutz
  *
- * Nur zwei Aufgaben: den Themenwechsler bedienen (mit demselben Speicher-
- * schlüssel wie die Anwendung) und, sofern vorhanden, den Knopf zum Löschen
- * aller lokal gemerkten Daten.
+ * Bedient den Themenwechsler (mit demselben Speicherschlüssel wie die
+ * Anwendung) und, sofern vorhanden, die Knöpfe zum Löschen aller lokal
+ * gemerkten Daten und zum Kopieren der Mailadresse.
  */
 (function (window, document) {
   "use strict";
@@ -87,6 +87,22 @@
       if (button) chooseTheme(button.dataset.mode);
     });
     showTheme(document.documentElement.dataset.theme || "dark");
+  }
+
+  var copyButton = document.getElementById("mailCopy");
+  if (copyButton) {
+    copyButton.addEventListener("click", function () {
+      var address = document.getElementById("mailAddress");
+      var status = document.getElementById("mailStatus");
+      function done() { status.textContent = "Adresse kopiert."; }
+      // Ohne Zugriff auf die Zwischenablage wenigstens markieren.
+      function select() {
+        window.getSelection().selectAllChildren(address);
+        status.textContent = "Kopieren ging nicht. Die Adresse ist markiert, du kannst sie von Hand kopieren.";
+      }
+      if (navigator.clipboard) navigator.clipboard.writeText(address.textContent).then(done, select);
+      else select();
+    });
   }
 
   var wipeButton = document.getElementById("wipe");
