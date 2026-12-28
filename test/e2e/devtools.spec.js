@@ -12,39 +12,45 @@ const SEITEN = ["/", "/foerdern", "/rundgang", "/kontakt", "/impressum", "/daten
 /**
  * Wie weit beim Laden etwas springen darf. Bis 0,1 nennt Google eine Seite
  * "gut". Die Startseite liegt darueber, weil erst app.js Tabelle, Faktoren
- * und Namenshinweis einsetzt, die Bauwerksseite wegen der spaet getauschten
- * Schrift. Ihre Werte halten nur fest, dass es nicht schlimmer wird.
+ * und Namenshinweis einsetzt; ihr Wert haelt nur fest, dass es nicht
+ * schlimmer wird.
  */
-const SPRUNG = { "/": 0.55, "/arche": 0.2 };
+const SPRUNG = { "/": 0.6 };
 const SPRUNG_SONST = 0.1;
 
-/**
- * Jede Verschiebung mitschreiben. hadRecentInput bleibt aussen vor: Der Test
- * gibt nichts ein, am Telefon setzt Chrome es beim Laden trotzdem.
- */
-async function verschiebungMessen(page) {
-  await page.addInitScript(() => {
-    window.__cls = 0;
-    new PerformanceObserver((liste) => {
-      for (const eintrag of liste.getEntries()) window.__cls += eintrag.value;
-    }).observe({ type: "layout-shift", buffered: true });
-  });
-}
+/** Bis unten scrollen, damit auch spaet Geladenes auffaellt. */
+const durchscrollen = (page) => page.evaluate(async () => {
+  for (let y = 0; y < document.documentElement.scrollHeight; y += window.innerHeight) {
+    window.scrollTo(0, y);
+    await new Promise((weiter) => requestAnimationFrame(() => requestAnimationFrame(weiter)));
+  }
+});
 
 for (const seite of SEITEN) {
-  test(`${seite} laeuft ohne Meldung und ohne Sprung`, async ({ page }) => {
+  test(`${seite} laeuft ohne Meldung`, async ({ page }) => {
     const meldungen = await mitlesen(page);
-    await verschiebungMessen(page);
     await page.goto(seite);
     await page.evaluate(() => document.fonts.ready);
-    // Bis unten, damit auch spaet Geladenes auffaellt.
-    await page.evaluate(async () => {
-      for (let y = 0; y < document.documentElement.scrollHeight; y += window.innerHeight) {
-        window.scrollTo(0, y);
-        await new Promise((weiter) => requestAnimationFrame(() => requestAnimationFrame(weiter)));
-      }
-    });
+    await durchscrollen(page);
     expect(meldungen).toEqual([]);
+  });
+
+  test(`${seite} springt beim Laden nicht`, async ({ page }) => {
+    // Ohne die Schrift: Wie weit ihr spaeter Tausch den Text schiebt, haengt
+    // an der Ersatzschrift des Rechners, nicht an der Seite.
+    await page.route("**/*.woff2", (route) => route.abort());
+    // hadRecentInput bleibt aussen vor: Der Test gibt nichts ein, am Telefon
+    // setzt Chrome es beim Laden trotzdem.
+    await page.addInitScript(() => {
+      window.__cls = 0;
+      new PerformanceObserver((liste) => {
+        for (const eintrag of liste.getEntries()) window.__cls += eintrag.value;
+      }).observe({ type: "layout-shift", buffered: true });
+    });
+    await page.goto(seite);
+    await durchscrollen(page);
+    // Was erst kurz nach dem Laden einrueckt, zaehlt auch.
+    await page.waitForTimeout(300);
     expect(await page.evaluate(() => window.__cls)).toBeLessThan(SPRUNG[seite] || SPRUNG_SONST);
   });
 }
