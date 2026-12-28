@@ -74,6 +74,9 @@ test("ein Gang durch den Rechner bleibt ohne Meldung", async ({ page }) => {
   await page.click("#worldPick");
   await page.click('[data-world="de1"]');
   await expect(page.locator("#worldName")).toHaveText("Arvahall");
+  // Erst wenn der Verlaufseintrag des Blatts weg ist, sonst bricht dessen
+  // Schritt zurueck das Neuladen ab.
+  await page.waitForFunction(() => !history.state);
   await page.reload();
   await expect(page.locator("#rows tr").first()).toBeVisible();
   expect(meldungen).toEqual([]);
