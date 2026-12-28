@@ -117,6 +117,7 @@ foerdern.*          Fördern erklärt: Grundlagen, Faktor, Sichern, Bedienung (F
 sitemap.xml         Erzeugt von tools/sitemap.js, lastmod aus Git
 <32 Hex>.txt        IndexNow-Schlüssel (tools/indexnow.js)
 umzug.*             Bringt den Speicher von der alten Adresse cipher-calc.netlify.app mit; app.js fragt vor dem Übernehmen nach
+kontakt.html        Kontakt per E-Mail, mit Vorlagen je Anliegen (Skript: legal.js)
 impressum.html, datenschutz.html, legal.js, 404.html
 netlify.toml        Header (CSP, HSTS), Caching, Weiterleitungen
 tools/              Server, Import, Bild- und Messskripte (nicht ausgeliefert)

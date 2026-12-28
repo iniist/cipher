@@ -11,7 +11,7 @@ const { abwaehlen } = require("./plaetze");
 const path = require("node:path");
 const fs = require("node:fs");
 
-const PAGES = ["/index.html", "/impressum.html", "/datenschutz.html", "/rundgang.html", "/foerdern.html", "/arche.html", "/saatgut-tresor.html"];
+const PAGES = ["/index.html", "/kontakt.html", "/impressum.html", "/datenschutz.html", "/rundgang.html", "/foerdern.html", "/arche.html", "/saatgut-tresor.html"];
 
 /** Konsolenfehler und blockierte Anfragen einer Seite einsammeln. */
 function collectViolations(page) {
@@ -216,7 +216,7 @@ test.describe("Teilen-Vorschau", () => {
   test("die Rechtsseiten bekommen kein canonical", async ({ page }) => {
     // Sie stehen auf noindex. Ein canonical daneben wäre ein
     // widersprüchliches Signal an Suchmaschinen.
-    for (const path of ["/impressum.html", "/datenschutz.html", "/404.html"]) {
+    for (const path of ["/kontakt.html", "/impressum.html", "/datenschutz.html", "/404.html"]) {
       await page.goto(path);
       await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
     }
@@ -232,7 +232,7 @@ test.describe("Teilen-Vorschau", () => {
 
   test("die Rechtsseiten bleiben auf noindex", async ({ page }) => {
     // "follow": aus dem Index heraus, die Links darauf zaehlen trotzdem.
-    for (const path of ["/impressum.html", "/datenschutz.html"]) {
+    for (const path of ["/kontakt.html", "/impressum.html", "/datenschutz.html"]) {
       await page.goto(path);
       expect(await page.locator('meta[name="robots"]').getAttribute("content")).toBe("noindex, follow");
     }

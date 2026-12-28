@@ -294,6 +294,7 @@ ${tableRows}
     <a href="/">Förderrechner</a>
     <a href="/foerdern">Fördern erklärt</a>
     <a href="/rundgang">Rundgang</a>
+    <a href="/kontakt">Kontakt</a>
     <a href="./impressum.html">Impressum</a>
     <a href="./datenschutz.html">Datenschutz</a>
     <a href="https://ko-fi.com/iniist" target="_blank" rel="noopener noreferrer">☕ cipher unterstützen</a>

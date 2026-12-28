@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark light">
+<meta name="robots" content="noindex, follow">
+<title>Kontakt — cipher</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231f4a7a'/%3E%3Cpath d='M22 10.5a7.5 7.5 0 1 0 0 11' fill='none' stroke='%23f0c24f' stroke-width='3.2' stroke-linecap='square'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<script>
+(function () {
+  try {
+    var saved = JSON.parse(localStorage.getItem("cipher:state") || "{}");
+    if (["light", "dark", "contrast", "writer", "space", "forge", "night"].indexOf(saved.theme) >= 0) {
+      document.documentElement.dataset.theme = saved.theme;
+    }
+  } catch (e) { /* Speicher gesperrt — das Standard-Theme bleibt stehen. */ }
+})();
+</script>
+<link rel="stylesheet" href="./fonts.css">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<main class="legal">
+
+  <header>
+    <div>
+      <h1>Kontakt</h1>
+      <p class="lead">Fehler gefunden oder eine Idee? Schreib mir.</p>
+    </div>
+    <div class="modes" role="group" aria-label="Darstellung">
+      <button type="button" data-mode="light" aria-label="Hell" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></button>
+      <button type="button" data-mode="dark" aria-label="Dunkel" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+      <button type="button" data-mode="contrast" aria-label="Kontrast" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+      <button type="button" data-mode="writer" aria-label="Papier" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4C11 4 6 10 6 18M6 18l-3 3M6 18c6 0 11-4 12-9M9.5 13H15"/></svg></button>
+      <button type="button" data-mode="space" aria-label="Weltall" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3l1.8 5.7L17.5 10.5l-5.7 1.8L10 18l-1.8-5.7L2.5 10.5l5.7-1.8z"/><path d="M18.5 14l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></svg></button>
+      <button type="button" data-mode="forge" aria-label="Schmiede" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.6 2.8l7.6 7.6-2.8 2.8-7.6-7.6z"/><path d="M11.4 8.1l4.5 4.5-9.2 9.2a1.6 1.6 0 0 1-2.3 0l-2.2-2.2a1.6 1.6 0 0 1 0-2.3z"/></svg></button>
+      <button type="button" data-mode="night" aria-label="Nacht" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h7l-7 8h7M13 4h5l-5 6h5M17 14h4l-4 4.5h4"/></svg></button>
+    </div>
+  </header>
+
+  <a class="back" href="./index.html">← zurück zu cipher</a>
+
+  <section class="panel">
+    <h2>Ein Betrag stimmt nicht</h2>
+    <p>Das ist mir am wichtigsten, denn ein falscher Betrag kostet dich echte FP. Schau vorher kurz nach, ob die Stufe richtig gelesen wird („aktuell“ oder „nächste“) und ob der Faktor passt: Kupfer und Gold haben je einen eigenen.</p>
+    <a class="support-go" href="mailto:info@iniist.com?subject=cipher%3A%20Falscher%20Betrag&amp;body=Hallo%20Daniel%2C%0D%0A%0D%0Aein%20Betrag%20in%20cipher%20stimmt%20nicht%20mit%20dem%20Spiel%20%C3%BCberein%3A%0D%0A%0D%0ABauwerk%3A%20%0D%0AStufe%20%28von%20%E2%86%92%20auf%29%3A%20%0D%0APlatz%3A%20%0D%0AFaktor%3A%20%0D%0Acipher%20zeigt%3A%20%0D%0AIm%20Spiel%20steht%3A%20%0D%0A%0D%0AEin%20Screenshot%20aus%20dem%20Spiel%20hilft%20mir%20sehr.%0D%0A">Falschen Betrag melden</a>
+
+    <h2>Du hast eine Idee</h2>
+    <p>Was fehlt dir, oder was ist umständlich? Die Sicherung der eigenen Daten gibt es zum Beispiel, weil ein Spieler danach gefragt hat.</p>
+    <a class="support-go" href="mailto:info@iniist.com?subject=cipher%3A%20Idee&amp;body=Hallo%20Daniel%2C%0D%0A%0D%0Ameine%20Idee%20f%C3%BCr%20cipher%3A%20%0D%0A%0D%0ADabei%20w%C3%BCrde%20sie%20mir%20helfen%3A%20%0D%0A">Idee schicken</a>
+
+    <h2>Etwas anderes</h2>
+    <p>Fragen, Lob oder ein Fehler auf der Seite. Bei Fehlern hilft mir, welches Gerät und welchen Browser du benutzt.</p>
+    <a class="support-go" href="mailto:info@iniist.com?subject=cipher%3A%20Nachricht&amp;body=Hallo%20Daniel%2C%0D%0A%0D%0A">Nachricht schreiben</a>
+  </section>
+
+  <section class="panel">
+    <h2>Es öffnet sich kein Mailprogramm?</h2>
+    <p>Dann schreib von Hand an diese Adresse:</p>
+    <div class="card contact-mail">
+      <a id="mailAddress" href="mailto:info@iniist.com">info@iniist.com</a>
+      <button type="button" class="link" id="mailCopy">Adresse kopieren</button>
+    </div>
+    <p class="muted" id="mailStatus" role="status"></p>
+    <p class="muted">cipher ist ein Hobby. Eine Antwort kann ein paar Tage dauern. Was mit deiner Nachricht passiert, steht in der <a href="./datenschutz.html">Datenschutzerklärung</a>.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Oft gefragt</h2>
+    <h3>Gibt es ein Benutzerkonto?</h3>
+    <p>Nein, cipher kommt ohne Server aus, deine Daten bleiben bei dir. In den Einstellungen des Rechners kannst du sie unter „Daten sichern“ als Datei speichern und später oder auf einem anderen Gerät wieder einspielen.</p>
+    <h3>Gibt es cipher als App?</h3>
+    <p>Nicht im Store, aber du kannst cipher wie eine App auf den Startbildschirm legen. Wie das geht und mehr zum Fördern steht unter <a href="/foerdern">Fördern erklärt</a>.</p>
+  </section>
+
+</main>
+
+<footer class="site-foot wide">
+  <hr>
+  <nav class="foot-links" aria-label="Rechtliches">
+    <a href="./index.html">cipher</a>
+    <a href="/kontakt">Kontakt</a>
+    <a href="./impressum.html">Impressum</a>
+    <a href="./datenschutz.html">Datenschutz</a>
+    <a href="https://github.com/iniist/cipher" target="_blank" rel="noopener noreferrer">Quelltext</a>
+  </nav>
+</footer>
+
+<script src="./legal.js"></script>
+</body>
+</html>
