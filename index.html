@@ -527,6 +527,24 @@
         <label class="setting-check"><input type="checkbox" id="favAlpha" aria-describedby="favAlphaHint"> Favoriten alphabetisch sortieren</label>
         <p class="setting-hint" id="favAlphaHint">Die gemerkten Bauwerke bleiben fest an ihrem Platz, statt dass das zuletzt benutzte nach vorn rückt.</p>
       </div>
+      <div class="setting">
+        <span class="l" id="backupLabel">Sicherung</span>
+        <div class="move-actions" role="group" aria-labelledby="backupLabel" aria-describedby="backupHint">
+          <button type="button" class="support-go" id="backupSave">Daten sichern</button>
+          <button type="button" class="support-go" id="backupOpen">Sicherung einspielen</button>
+        </div>
+        <!-- Ohne accept: Android graut .json-Dateien sonst je nach App aus. -->
+        <input type="file" id="backupFile" aria-label="Sicherungsdatei" hidden>
+        <p class="setting-hint" id="backupHint">Speichert Favoriten, eigene Werte, Sammlung, Welten und Einstellungen als Datei auf deinem Gerät. Damit holst du alles zurück, wenn du die Browserdaten löschst oder das Gerät wechselst.</p>
+        <p class="setting-hint" id="backupStatus" role="status"></p>
+        <div class="backup-ask" id="backupAsk" role="group" aria-labelledby="backupWhat" hidden>
+          <p id="backupWhat"></p>
+          <div class="move-actions">
+            <button type="button" class="support-go" id="backupNo">Abbrechen</button>
+            <button type="button" class="name-go" id="backupYes">Ersetzen</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </dialog>

@@ -219,6 +219,31 @@
     }
   }
 
+  /** Die leere Form jedes Schluessels, samt denen aller Welten. */
+  function storageShapes() {
+    var shapes = {};
+    Object.keys(KEY).forEach(function (name) { shapes[KEY[name]] = {}; });
+    shapes[KEY.favorites] = shapes[KEY.collection] = [];
+    shapes[WORLD_KEY] = {};
+    WORLDS.forEach(function (entry) {
+      shapes[worldPrefix(entry.id) + "state"] = {};
+      shapes[worldPrefix(entry.id) + "favorites"] = shapes[worldPrefix(entry.id) + "collection"] = [];
+    });
+    return shapes;
+  }
+
+  /** Aus fremden Daten nur bekannte Schluessel in passender Form nehmen. */
+  function pickStored(data, shapes) {
+    var found = {};
+    Object.keys(shapes).forEach(function (key) {
+      if (typeof data[key] !== "string") return;
+      try {
+        if (sameShape(JSON.parse(data[key]), shapes[key])) found[key] = data[key];
+      } catch (error) { /* unlesbar — dann ohne diesen Eintrag */ }
+    });
+    return found;
+  }
+
   /** Obergrenze fuer den mitgebrachten Speicher, gegen absurde Links. */
   var MOVE_LIMIT = 500000;
 
@@ -247,27 +272,17 @@
     try { payload = JSON.parse(decodeURIComponent(match[1])); } catch (error) { return null; }
     if (!payload || payload.v !== 1 || !payload.d || typeof payload.d !== "object") return null;
 
-    var known = {};
-    Object.keys(KEY).forEach(function (name) { known[KEY[name]] = {}; });
-    Object.keys(LEGACY_KEY).forEach(function (name) { known[LEGACY_KEY[name]] = {}; });
-    known[KEY.favorites] = known[KEY.collection] = [];
+    var shapes = storageShapes();
+    Object.keys(LEGACY_KEY).forEach(function (name) { shapes[LEGACY_KEY[name]] = {}; });
 
-    var found = {};
+    var found;
     try {
-      if (window.localStorage.getItem(KEY.state) === null && window.localStorage.getItem(WORLD_KEY) === null) {
-        known[WORLD_KEY] = {};
-        WORLDS.forEach(function (entry) {
-          known[worldPrefix(entry.id) + "state"] = {};
-          known[worldPrefix(entry.id) + "favorites"] = known[worldPrefix(entry.id) + "collection"] = [];
-        });
-      }
-      Object.keys(known).forEach(function (key) {
-        var value = payload.d[key];
-        if (typeof value !== "string" || window.localStorage.getItem(key) !== null) return;
-        try {
-          if (sameShape(JSON.parse(value), known[key])) found[key] = value;
-        } catch (error) { /* unlesbar — dann ohne diesen Eintrag */ }
+      var fresh = window.localStorage.getItem(KEY.state) === null && window.localStorage.getItem(WORLD_KEY) === null;
+      Object.keys(shapes).forEach(function (key) {
+        var ofWorld = key === WORLD_KEY || key.indexOf("cipher:w:") === 0;
+        if (window.localStorage.getItem(key) !== null || (ofWorld && !fresh)) delete shapes[key];
       });
+      found = pickStored(payload.d, shapes);
     } catch (error) { return null; /* Speicher gesperrt */ }
     return Object.keys(found).length ? found : null;
   }
@@ -301,11 +316,134 @@
     $("moveNo").focus();
   }
 
-  /** Nach dem Uebernehmen einmal Bescheid sagen. */
+  /** Nach dem Uebernehmen oder Einspielen einmal Bescheid sagen. */
   function confirmMove() {
-    if (!window.history.state || !window.history.state.cipherMoved) return;
+    var note = window.history.state;
+    if (!note || !(note.cipherMoved || note.cipherRestored)) return;
     window.history.replaceState(null, "");
-    toast("Deine Daten von der alten Adresse sind übernommen.");
+    toast(note.cipherMoved ? "Deine Daten von der alten Adresse sind übernommen." : "Deine Sicherung ist eingespielt.");
+  }
+
+  // --------------------------------------------------------------- Sicherung
+
+  /** Groesser wird kein localStorage; was darueber liegt, ist keine Sicherung. */
+  var BACKUP_LIMIT = 10000000;
+
+  /** Die gewaehlte, noch nicht eingespielte Sicherung. */
+  var pendingBackup = null;
+
+  function saveBackup() {
+    cancelBackup();
+    persistState();
+    var data = {};
+    try {
+      Object.keys(storageShapes()).forEach(function (key) {
+        var value = window.localStorage.getItem(key);
+        if (value !== null) data[key] = value;
+      });
+    } catch (error) { /* Speicher gesperrt — dann gibt es nichts zu sichern */ }
+    if (!Object.keys(data).length) {
+      $("backupStatus").textContent = "Hier ist noch nichts gespeichert.";
+      return;
+    }
+
+    var now = new Date();
+    var day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(function (part) {
+      return String(part).padStart(2, "0");
+    }).join("-");
+    var link = document.createElement("a");
+    link.download = "cipher-sicherung-" + day + ".json";
+    link.href = URL.createObjectURL(new Blob(
+      [JSON.stringify({ app: "cipher", v: 1, saved: day, d: data })], { type: "application/json" }));
+    link.click();
+    // Safari liest die Datei erst nach seiner Rueckfrage, ob geladen werden soll.
+    window.setTimeout(function () { URL.revokeObjectURL(link.href); }, 60000);
+    $("backupStatus").textContent = "Die Datei heißt " + link.download + " und liegt meist unter „Downloads“.";
+  }
+
+  /** @returns {{saved: string, data: Object<string, string>}|null} */
+  function parseBackup(text) {
+    var payload;
+    try { payload = JSON.parse(text); } catch (error) { return null; }
+    if (!payload || payload.app !== "cipher" || payload.v !== 1 || !payload.d || typeof payload.d !== "object") return null;
+    var data = pickStored(payload.d, storageShapes());
+    if (!Object.keys(data).length) return null;
+    return { saved: /^\d{4}-\d{2}-\d{2}$/.test(payload.saved) ? payload.saved : "", data: data };
+  }
+
+  /** Die gewaehlte Datei pruefen und nachfragen. Gespeichert wird noch nichts. */
+  function openBackup(file) {
+    cancelBackup();
+    var reader = new FileReader();
+    reader.onload = function () {
+      var backup = parseBackup(reader.result);
+      if (!backup) { refuseBackup(); return; }
+      pendingBackup = backup.data;
+      var name = JSON.parse(backup.data[KEY.state] || "{}").name;
+      $("backupWhat").textContent = "Sicherung" +
+        (backup.saved ? " vom " + formatDate(backup.saved) : "") +
+        (typeof name === "string" && name.trim() ? " von „" + name.trim().slice(0, 40) + "“" : "") +
+        " einspielen? Sie ersetzt alles, was cipher hier gespeichert hat, in allen Welten.";
+      $("backupAsk").hidden = false;
+      $("backupNo").focus();
+      $("backupAsk").scrollIntoView({ block: "nearest" });
+    };
+    reader.onerror = refuseBackup;
+    if (file.size > BACKUP_LIMIT) refuseBackup();
+    else reader.readAsText(file);
+  }
+
+  function refuseBackup() {
+    $("backupStatus").textContent = "Das ist keine lesbare Sicherung von cipher. Hier ist alles beim Alten.";
+  }
+
+  function cancelBackup() {
+    pendingBackup = null;
+    $("backupAsk").hidden = true;
+    $("backupStatus").textContent = "";
+  }
+
+  /**
+   * Den Speicher durch die Sicherung ersetzen und neu laden; der Start prueft
+   * dann alles wie immer. Geht das Schreiben schief, kommt der alte Stand
+   * zurueck, damit nie ein halber dasteht.
+   */
+  function restoreBackup() {
+    var keys = Object.keys(storageShapes());
+    var before = {};
+    function replaceWith(data) {
+      keys.forEach(function (key) { window.localStorage.removeItem(key); });
+      Object.keys(data).forEach(function (key) { window.localStorage.setItem(key, data[key]); });
+    }
+    try {
+      keys.forEach(function (key) {
+        var value = window.localStorage.getItem(key);
+        if (value !== null) before[key] = value;
+      });
+      replaceWith(pendingBackup);
+    } catch (error) {
+      try { replaceWith(before); } catch (locked) { /* gesperrt — dann wurde auch nichts geaendert */ }
+      cancelBackup();
+      $("backupStatus").textContent = "Einspielen ging nicht — der Speicher ist voll oder gesperrt. Hier ist alles beim Alten.";
+      return;
+    }
+    reloadFromSheet({ cipherRestored: true });
+  }
+
+  function bindBackup() {
+    $("backupSave").addEventListener("click", saveBackup);
+    $("backupOpen").addEventListener("click", function () { $("backupFile").click(); });
+    $("backupFile").addEventListener("change", function () {
+      var file = this.files[0];
+      if (file) openBackup(file);
+      // Sonst meldet der Browser dieselbe Datei beim zweiten Mal nicht.
+      this.value = "";
+    });
+    $("backupYes").addEventListener("click", restoreBackup);
+    $("backupNo").addEventListener("click", function () {
+      cancelBackup();
+      $("backupOpen").focus();
+    });
   }
 
   // ------------------------------------------------------------------ Zustand
@@ -1171,12 +1309,19 @@
 
   /**
    * Aus einem offenen Blatt heraus neu laden. Erst faellt der eigene Eintrag
-   * weg, sonst fuehrte das naechste "zurueck" auf dieselbe Seite.
+   * weg, sonst fuehrte das naechste "zurueck" auf dieselbe Seite. `note`
+   * ueberlebt das Neuladen im Verlauf, siehe confirmMove.
    */
-  function reloadFromSheet() {
-    if (!sheetInHistory) { window.location.reload(); return; }
+  function reloadFromSheet(note) {
+    function reload() {
+      if (note) {
+        try { window.history.replaceState(note, ""); } catch (error) { /* dann ohne Meldung */ }
+      }
+      window.location.reload();
+    }
+    if (!sheetInHistory) { reload(); return; }
     sheetInHistory = null;
-    afterStepBack = function () { window.location.reload(); };
+    afterStepBack = reload;
     stepBack();
   }
 
@@ -3830,6 +3975,7 @@
   function openSettings(focus, returnTo) {
     var dialog = $("settings");
     if (dialog.open) return;
+    cancelBackup();
     document.documentElement.classList.add("picker-open");
     // Wer den Namen tippt, hat die Bildschirmtastatur offen; das Blatt
     // rueckt darueber wie bei der Bauwerksauswahl, sonst laege das Feld
@@ -3846,7 +3992,7 @@
     var dialog = $("settings");
     var opener = $("settingsPick");
     opener.addEventListener("click", function () { openSettings(); });
-    document.querySelectorAll(".name-go").forEach(function (button) {
+    document.querySelectorAll(".name-need .name-go").forEach(function (button) {
       button.addEventListener("click", function () { openSettings($("playerName"), button); });
     });
     $("settingsClose").addEventListener("click", function () { dialog.close(); });
@@ -3917,6 +4063,7 @@
   bindEvents();
   bindWorlds();
   bindSettings();
+  bindBackup();
   renderWorldPick();
   watchKonami();
   watchWordmark();
