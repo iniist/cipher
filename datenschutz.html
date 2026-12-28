@@ -77,6 +77,8 @@
 
     <p class="muted"><strong>Umzug von der alten Adresse.</strong> cipher lief früher unter <code>cipher-calc.netlify.app</code>. Browser trennen die lokale Speicherung je Adresse. Wer die alte Adresse aufruft, wird deshalb auf <code>foe-foerderrechner.com</code> weitergeleitet, und die oben genannten Einträge werden dabei mitgenommen. Sie stehen dafür kurz im Link hinter dem Zeichen „#“. Dieser Teil eines Links wird vom Browser nicht an den Server übertragen und taucht deshalb auch in keinem Server-Log auf. Auf der neuen Adresse entfernt cipher den Anhang sofort aus der Adresszeile und fragt dich, ob du die Einträge übernehmen willst. Erst nach deinem Ja kommen sie einmalig in den localStorage, und nur, wo dort noch keine stehen. Unter der alten Adresse bleiben die Einträge gespeichert, bis du sie dort löschst.</p>
 
+    <p class="muted"><strong>Sicherung als Datei.</strong> Wenn du in den Einstellungen auf „Daten sichern“ tippst, schreibt dein Browser die oben genannten Einträge, auch den Spielernamen, in eine Datei auf deinem Gerät. Beim Einspielen liest er sie dort wieder ein und ersetzt nach deinem Ja die vorhandenen Einträge. An cipher oder einen Server geht dabei nichts. Der Knopf unten löscht die Datei nicht mit; wo du sie aufbewahrst und wem du sie gibst, entscheidest du.</p>
+
     <div class="card">
       <p><button type="button" class="link" id="wipe">Alle lokal gespeicherten cipher-Daten jetzt löschen</button></p>
       <p class="muted" id="wipeResult" role="status"></p>

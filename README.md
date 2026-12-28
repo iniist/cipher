@@ -33,6 +33,8 @@ Eine bebilderte Vorstellung aller Funktionen steht unter
   **Sammlung** macht aus mehreren Zeilen eine Nachricht.
 - **Favoriten**, deren Stufe beim Leveln mitwandert, und ein eigener Stand für
   jede der **24 deutschen Welten**.
+- **Sicherung**: alles Gemerkte als Datei speichern und wieder einspielen, etwa
+  nach dem Löschen der Browserdaten oder auf einem anderen Gerät.
 - Sieben Darstellungen samt Kontrastmodus, bedienbar per Tastatur und
   Screenreader, eigenes Layout für Telefone im Querformat.
 - Als App installierbar — ohne Service Worker, damit niemand auf einem alten
