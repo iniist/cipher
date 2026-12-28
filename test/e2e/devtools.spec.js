@@ -48,9 +48,10 @@ for (const seite of SEITEN) {
       }).observe({ type: "layout-shift", buffered: true });
     });
     await page.goto(seite);
-    await durchscrollen(page);
-    // Was erst kurz nach dem Laden einrueckt, zaehlt auch.
+    // Auch was kurz nach dem Laden einrueckt, zaehlt. Gewartet wird oben: Was
+    // ausserhalb des Bildes springt, meldet Chrome nicht.
     await page.waitForTimeout(300);
+    await durchscrollen(page);
     expect(await page.evaluate(() => window.__cls)).toBeLessThan(SPRUNG[seite] || SPRUNG_SONST);
   });
 }
