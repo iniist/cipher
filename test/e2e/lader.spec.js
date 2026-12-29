@@ -15,7 +15,7 @@ async function anhalten(page) {
   return weiter;
 }
 
-test("bis der Rechner steht, sind nur Kopf und Spinner zu sehen", async ({ page }) => {
+test("bis der Rechner steht, sind nur Kopf und Spinner zu sehen", { tag: "@webkit" }, async ({ page }) => {
   const weiter = await anhalten(page);
   await page.goto("/", { waitUntil: "commit" });
   const lader = page.locator(".lader");
@@ -42,14 +42,14 @@ test("mit reduzierter Bewegung steht der Spinner still", async ({ page }) => {
   weiter();
 });
 
-test("faellt app.js aus, bleibt die Seite nicht hinter dem Spinner haengen", async ({ page }) => {
+test("faellt app.js aus, bleibt die Seite nicht hinter dem Spinner haengen", { tag: "@webkit" }, async ({ page }) => {
   await page.route("**/app.js", (route) => route.abort());
   await page.goto("/");
   await expect(page.locator(".lader")).toBeHidden();
   await expect(page.locator("#buildingPick")).toBeVisible();
 });
 
-test("ohne JavaScript erscheint der Hinweis statt des Spinners", async ({ browser }) => {
+test("ohne JavaScript erscheint der Hinweis statt des Spinners", { tag: "@webkit" }, async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("/");

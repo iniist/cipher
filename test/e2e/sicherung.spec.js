@@ -46,7 +46,7 @@ async function waehlen(page, inhalt) {
 
 const sicherung = (d) => ({ app: "cipher", v: 1, saved: "2026-12-28", d });
 
-test("sichern, Browserdaten loeschen, einspielen: alles ist wieder da", async ({ page }) => {
+test("sichern, Browserdaten loeschen, einspielen: alles ist wieder da", { tag: "@webkit" }, async ({ page }) => {
   await oeffnen(page, { ...STAND, fremd: "gehoert nicht zu cipher" });
   const datei = await sichern(page);
   expect(datei.name).toMatch(/^cipher-sicherung-\d{4}-\d{2}-\d{2}\.json$/);
@@ -79,7 +79,7 @@ test("Einspielen ersetzt den Stand ganz, Fremdes bleibt", async ({ page }) => {
   expect(await speicher(page)).toEqual({ ...neu, fremd: "x" });
 });
 
-test("ohne Ja bleibt alles, auch nach dem Schliessen", async ({ page }) => {
+test("ohne Ja bleibt alles, auch nach dem Schliessen", { tag: "@webkit" }, async ({ page }) => {
   await oeffnen(page, STAND);
   await waehlen(page, sicherung({ "cipher:shorts": "{}" }));
   await page.click("#backupNo");

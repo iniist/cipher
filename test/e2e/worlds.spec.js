@@ -63,7 +63,7 @@ test("die erste Wahl benennt den Altbestand, ohne ihn anzufassen", async ({ page
   await expect(page.locator("#favList li")).toHaveCount(1);
 });
 
-test("eine zweite Welt faengt leer an und laesst die erste in Ruhe", async ({ page }) => {
+test("eine zweite Welt faengt leer an und laesst die erste in Ruhe", { tag: "@webkit" }, async ({ page }) => {
   await altbestandLaden(page);
   await weltWaehlen(page, "Brisgard");
   await weltWaehlen(page, "Greifental");

@@ -87,7 +87,7 @@ test.describe("Die alte Adresse", () => {
 });
 
 test.describe("Die neue Adresse", () => {
-  test("uebernimmt den mitgebrachten Stand und raeumt die Adresse auf", async ({ page }) => {
+  test("uebernimmt den mitgebrachten Stand und raeumt die Adresse auf", { tag: "@webkit" }, async ({ page }) => {
     await speicherSetzen(page, STAND);
     const ziel = await umziehen(page);
 

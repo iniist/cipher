@@ -66,7 +66,7 @@ test.describe("Öffnen", () => {
     await expect(page.locator("#pickerFilter")).toBeFocused();
   });
 
-  test("mit dem Finger geöffnet steht der Fokus auf der Liste, die Tastatur bleibt zu", async ({ page, isMobile }) => {
+  test("mit dem Finger geöffnet steht der Fokus auf der Liste, die Tastatur bleibt zu", { tag: "@webkit" }, async ({ page, isMobile }) => {
     test.skip(!isMobile, "Nur Touch-Geräte");
     await page.tap("#buildingPick");
     await expect(page.locator("#pickerList")).toBeFocused();
@@ -80,7 +80,7 @@ test.describe("Öffnen", () => {
 });
 
 test.describe("Wählen", () => {
-  test("ein Tipp wählt, schließt und gibt den Fokus zurück", async ({ page }) => {
+  test("ein Tipp wählt, schließt und gibt den Fokus zurück", { tag: "@webkit" }, async ({ page }) => {
     await page.click("#buildingPick");
     await page.locator('#pickerList [role=option]', { hasText: "Kolosseum" }).click();
 
@@ -317,7 +317,7 @@ test.describe("Darstellung", () => {
     expect(box.y).toBeGreaterThan(0);
   });
 
-  test("bei 320px läuft nichts waagerecht über", async ({ page }) => {
+  test("bei 320px läuft nichts waagerecht über", { tag: "@webkit" }, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.click("#buildingPick");
     const overflow = await page.locator("#pickerList").evaluate((list) => list.scrollWidth - list.clientWidth);

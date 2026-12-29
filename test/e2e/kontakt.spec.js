@@ -29,7 +29,7 @@ test("die Adresse laesst sich kopieren", async ({ page, context }) => {
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(ADRESSE);
 });
 
-test("ohne Zwischenablage wird die Adresse markiert", async ({ page }) => {
+test("ohne Zwischenablage wird die Adresse markiert", { tag: "@webkit" }, async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
   await page.goto("/kontakt");
   await page.click("#mailCopy");

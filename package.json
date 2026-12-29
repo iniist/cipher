@@ -9,7 +9,8 @@
   "scripts": {
     "test": "node --test \"test/*.test.js\" && npm run test:e2e",
     "test:unit": "node --test \"test/*.test.js\"",
-    "test:e2e": "playwright test",
+    "test:e2e": "playwright test --project=desktop --project=mobile",
+    "test:webkit": "playwright test --project=webkit",
     "import": "node tools/import-run.js && node tools/build-data.js lg-daten.json",
     "import:kosten": "node tools/import-inno.js",
     "messlatte": "node tools/messlatte.js",
