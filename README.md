@@ -94,6 +94,7 @@ npx playwright install chromium    # einmalig, für die Browsertests
 npm run serve                      # http://localhost:4173
 npm run test:unit                  # Rechenkern und Datensatz (node:test)
 npm run test:e2e                   # Browsertests (Playwright, Desktop + Mobil)
+npm run test:webkit                # Auswahl in der Technik von Safari (braucht: npx playwright install webkit)
 npm test                           # beides
 npm run messlatte                  # jeden Betrag gegen test/messlatte.json prüfen
 ```
@@ -104,9 +105,10 @@ Beide Bildschirmgrößen durchläuft nur, was dort verschieden sein kann (Aufbau
 Berührung), alles andere läuft einmal; die Listen stehen in
 `playwright.config.js`. `devtools.spec.js` lädt jede Seite mit offenen
 Chrome-DevTools und wird rot bei Fehlern, Warnungen, Issues, fremden Anfragen
-und springendem Layout.
+und springendem Layout. Tests mit `@webkit` laufen zusätzlich in WebKit, der
+Technik von Safari, in iPhone-Größe.
 In CI (`.github/workflows/tests.yml`) laufen alle Tests bei Pull Requests und
-auf `main`, die Browsertests in drei Teilen nebeneinander.
+auf `main`, die Browsertests in drei Teilen und WebKit nebeneinander.
 
 ```
 index.html          Die Anwendung

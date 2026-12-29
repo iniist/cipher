@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/index.html");
 });
 
-test("ohne Namen kopiert der Knopf nicht, sondern fuehrt ins Namensfeld", async ({ page }) => {
+test("ohne Namen kopiert der Knopf nicht, sondern fuehrt ins Namensfeld", { tag: "@webkit" }, async ({ page }) => {
   await expect(knopf(page)).toHaveText("Erst Namen eintragen");
   await expect(page.locator("#nameNeedTop")).toBeVisible();
 
@@ -132,7 +132,7 @@ test.describe("Der Knopf sagt, was stimmt", () => {
     }
   });
 
-  test("verweigert der Browser alles, steht nicht 'Kopiert' da, die Zeile ist markiert", async ({ page }) => {
+  test("verweigert der Browser alles, steht nicht 'Kopiert' da, die Zeile ist markiert", { tag: "@webkit" }, async ({ page }) => {
     await zwischenablage(page, false, false);
     await knopf(page).click();
     await expect(knopf(page)).toHaveText("Markiert – bitte selbst kopieren");
@@ -140,7 +140,7 @@ test.describe("Der Knopf sagt, was stimmt", () => {
     await expect(knopf(page)).toHaveText("Zeile kopieren", { timeout: 6000 });
   });
 
-  test("der Ersatzweg kopiert genau den Text, ohne Loeschkreuze", async ({ page }) => {
+  test("der Ersatzweg kopiert genau den Text, ohne Loeschkreuze", { tag: "@webkit" }, async ({ page }) => {
     await zwischenablage(page, false, true);
     await knopf(page).click();
     await page.locator("#collCopy").click();

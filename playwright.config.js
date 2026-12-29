@@ -30,7 +30,10 @@ module.exports = defineConfig({
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] }, testIgnore: NUR_TELEFON },
-    { name: "mobile", use: { ...devices["Pixel 5"] }, testIgnore: NUR_RECHNER }
+    { name: "mobile", use: { ...devices["Pixel 5"] }, testIgnore: NUR_RECHNER },
+    // Die Technik von Safari. Nur Tests mit @webkit: Kernablaeufe und das,
+    // worin Safari abweicht (Zwischenablage, Dateien, Verlauf, Speicher).
+    { name: "webkit", use: { ...devices["iPhone 15"] }, grep: /@webkit/ }
   ],
   webServer: {
     command: `node tools/serve.js ${PORT}`,

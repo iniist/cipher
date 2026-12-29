@@ -73,7 +73,7 @@ test("auch Impressum und Datenschutz setzen die Browserfarbe des Themes", async 
 
 test.describe("Zurueck-Geste", () => {
   for (const [name, knopf, blatt] of [["Menue", "#settingsPick", "#settings"], ["Welten", "#worldPick", "#worlds"]]) {
-    test(`schliesst ${name} und bleibt auf der Seite`, async ({ page }) => {
+    test(`schliesst ${name} und bleibt auf der Seite`, { tag: "@webkit" }, async ({ page }) => {
       await page.goto("/impressum.html");
       await page.goto("/index.html");
       await page.click(knopf);

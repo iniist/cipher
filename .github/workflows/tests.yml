@@ -63,8 +63,8 @@ jobs:
 
       - run: npm ci
 
-      # Nur Chromium: die Suite laeuft in den Projekten "desktop" und
-      # "mobile", beide auf derselben Engine.
+      # Nur Chromium: "desktop" und "mobile" laufen auf derselben Engine,
+      # WebKit hat einen eigenen Job.
       - name: Chromium bereitstellen
         run: npx playwright install --with-deps chromium
 
@@ -76,5 +76,33 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report-${{ matrix.teil }}
+          path: playwright-report/
+          retention-days: 7
+
+  webkit:
+    name: Browsertests WebKit
+    # Fest wie oben: WebKit gibt es nur fuer bestimmte Ubuntu-Versionen.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: WebKit bereitstellen
+        run: npx playwright install --with-deps webkit
+
+      - name: Browsertests in WebKit
+        run: npm run test:webkit
+
+      - name: Bericht bei Fehlschlag sichern
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-webkit
           path: playwright-report/
           retention-days: 7

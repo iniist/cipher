@@ -17,7 +17,7 @@ test("zeigt Wortmarke und Untertitel", async ({ page }) => {
   await expect(page.locator(".sub")).toHaveText("FoE-Förderrechner & Archerechner");
 });
 
-test("rechnet beim Laden einen vollstaendigen Plan", async ({ page }) => {
+test("rechnet beim Laden einen vollstaendigen Plan", { tag: "@webkit" }, async ({ page }) => {
   await expect(page.locator("#rows tr")).toHaveCount(5);
   await expect(page.locator("#sumTotal")).not.toHaveText("–");
   await expect(page.locator("#sumExternal")).not.toHaveText("–");
@@ -34,7 +34,7 @@ test("Gesamt entspricht Förderer plus Eigen", async ({ page }) => {
   }).toBe(0);
 });
 
-test("die Stufe laesst sich ueber die Knoepfe aendern", async ({ page }) => {
+test("die Stufe laesst sich ueber die Knoepfe aendern", { tag: "@webkit" }, async ({ page }) => {
   await page.fill("#level", "40");
   await page.locator("#level").blur();
   await expect(page.locator("#level")).toHaveValue("40");
@@ -220,7 +220,7 @@ test("das Theme laesst sich wechseln und ueberlebt einen Neuladen", async ({ pag
   await expect(page.locator('.modes button[data-mode="light"]')).toHaveAttribute("aria-pressed", "true");
 });
 
-test("Bauwerk, Stufe und Name ueberleben einen Neuladen", async ({ page }) => {
+test("Bauwerk, Stufe und Name ueberleben einen Neuladen", { tag: "@webkit" }, async ({ page }) => {
   await page.locator("#building").selectOption("Notre_Dame", { force: true });
   await page.fill("#level", "63");
   await page.locator("#level").blur();
@@ -233,9 +233,10 @@ test("Bauwerk, Stufe und Name ueberleben einen Neuladen", async ({ page }) => {
   await expect(page.locator("#playerName")).toHaveValue("Testspielerin");
 });
 
-test("der Kopierknopf quittiert den Kopiervorgang", async ({ page, context, browserName }) => {
-  test.skip(browserName !== "chromium", "Zwischenablage-Rechte gibt es hier nur in Chromium");
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+test("der Kopierknopf quittiert den Kopiervorgang", { tag: "@webkit" }, async ({ page, context, browserName }) => {
+  // WebKit kennt diese Rechte nicht, dort genuegt der Tipp auf den Knopf.
+  const lesbar = browserName === "chromium";
+  if (lesbar) await context.grantPermissions(["clipboard-read", "clipboard-write"]);
 
   await nameEintragen(page, "Dani");
   // Mit FP ist die Vorgabe.
@@ -245,8 +246,7 @@ test("der Kopierknopf quittiert den Kopiervorgang", async ({ page, context, brow
   await button.click();
   await expect(button).toHaveText("Kopiert");
 
-  const clipboard = await page.evaluate(() => navigator.clipboard.readText());
-  expect(clipboard).toBe(expected);
+  if (lesbar) expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
 
   await expect(button).toHaveText("Zeile kopieren", { timeout: 3000 });
 });

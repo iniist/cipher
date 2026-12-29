@@ -43,6 +43,8 @@ kann und wie es rechnet, steht in der README.
 
 - `npm run test:unit`, dann `npm run test:e2e`. Desktop und Mobil zugleich
   läuft nur, was dort verschieden sein kann (Listen in `playwright.config.js`).
+- `@webkit` bekommt nur, was in Safari anders sein kann. Diese Auswahl läuft in
+  CI (`npm run test:webkit`) und bleibt klein.
 - Im Test auf einen Zustand warten, nie auf eine feste Zeit. Ausnahme: Es soll
   belegt werden, dass etwas **nicht** passiert.
 - Zu jedem Fehler ein Test, der ohne die Korrektur fehlschlägt.
