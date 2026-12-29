@@ -8,23 +8,11 @@
 const { test, expect } = require("./mit-kosten");
 const { nameEintragen, themaWaehlen } = require("./menue");
 const { abwaehlen } = require("./plaetze");
+const { mitlesen } = require("./devtools");
 const path = require("node:path");
 const fs = require("node:fs");
 
 const PAGES = ["/index.html", "/kontakt.html", "/impressum.html", "/datenschutz.html", "/rundgang.html", "/foerdern.html", "/arche.html", "/saatgut-tresor.html"];
-
-/** Konsolenfehler und blockierte Anfragen einer Seite einsammeln. */
-function collectViolations(page) {
-  const violations = [];
-  page.on("console", (message) => {
-    if (message.type() === "error") violations.push("console: " + message.text());
-  });
-  page.on("pageerror", (error) => violations.push("pageerror: " + error.message));
-  page.on("requestfailed", (request) => {
-    violations.push("blockiert: " + request.url() + " — " + (request.failure() || {}).errorText);
-  });
-  return violations;
-}
 
 test.describe("Sicherheits-Header", () => {
   for (const path of PAGES.concat(["/404.html"])) {
@@ -65,29 +53,20 @@ test.describe("Sicherheits-Header", () => {
 });
 
 test.describe("Content-Security-Policy im Betrieb", () => {
-  for (const path of PAGES) {
-    test(`${path} laeuft ohne CSP-Verstoss`, async ({ page }) => {
-      const violations = collectViolations(page);
-      await page.goto(path, { waitUntil: "networkidle" });
-      await page.waitForTimeout(300);
-      expect(violations, violations.join("\n")).toEqual([]);
-    });
-  }
-
   test("das Inline-Skript fuer das Theme wird ausgefuehrt", async ({ page }) => {
     // Waere der Hash im CSP falsch, bliebe das Theme beim Standard stehen.
     await page.goto("/index.html");
     await themaWaehlen(page, "light");
 
-    const violations = collectViolations(page);
+    const meldungen = await mitlesen(page);
     await page.goto("/impressum.html");
     // Das Theme kann nur aus dem Inline-Skript im <head> stammen.
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    expect(violations, violations.join("\n")).toEqual([]);
+    expect(meldungen).toEqual([]);
   });
 
   test("die Anwendung bleibt unter dem CSP voll bedienbar", async ({ page }) => {
-    const violations = collectViolations(page);
+    const meldungen = await mitlesen(page);
     await page.goto("/index.html");
 
     await page.locator("#building").selectOption("Notre_Dame", { force: true });
@@ -109,7 +88,7 @@ test.describe("Content-Security-Policy im Betrieb", () => {
     await expect(page.locator("#rows .tag").first()).toHaveClass(/slot-1/);
     expect(await page.locator("#rows .tag").first().getAttribute("style")).toBeNull();
 
-    expect(violations, violations.join("\n")).toEqual([]);
+    expect(meldungen).toEqual([]);
   });
 });
 

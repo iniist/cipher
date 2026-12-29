@@ -115,15 +115,19 @@ test.describe("Der Knopf sagt, was stimmt", () => {
   test("zweimal schnell getippt bleibt 'Kopiert' nicht stehen", async ({ page }) => {
     await zwischenablage(page, true, true);
     await knopf(page).click();
+    // Die Uhr stellt der Test, sonst haengt das Ergebnis an der Last.
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 60000);
     for (const id of ["#chatCopy", "#collCopy"]) {
       const vorher = id === "#chatCopy" ? "Zeile kopieren" : "Alle kopieren";
       await page.locator(id).click();
-      await page.waitForTimeout(300);
+      await page.clock.runFor(300);
       await page.locator(id).click();
       await expect(page.locator(id)).toHaveText("Kopiert");
+      await page.clock.runFor(1600);
       await expect(page.locator(id)).toHaveText(vorher);
       // Auch kein spaeter Zeitgeber setzt es zurueck.
-      await page.waitForTimeout(1600);
+      await page.clock.runFor(1600);
       await expect(page.locator(id)).toHaveText(vorher);
     }
   });

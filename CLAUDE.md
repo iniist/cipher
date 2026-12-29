@@ -41,7 +41,10 @@ kann und wie es rechnet, steht in der README.
 
 ## Prüfen
 
-- `npm run test:unit`, dann `npm run test:e2e` (Desktop und Mobil).
+- `npm run test:unit`, dann `npm run test:e2e`. Desktop und Mobil zugleich
+  läuft nur, was dort verschieden sein kann (Listen in `playwright.config.js`).
+- Im Test auf einen Zustand warten, nie auf eine feste Zeit. Ausnahme: Es soll
+  belegt werden, dass etwas **nicht** passiert.
 - Zu jedem Fehler ein Test, der ohne die Korrektur fehlschlägt.
 - `test/messlatte.test.js` prüft jeden Betrag aller Bauwerke und Stufen gegen
   den festgehaltenen Stand. Nur bei gewollter Änderung neu festhalten

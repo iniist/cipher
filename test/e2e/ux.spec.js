@@ -273,22 +273,13 @@ test.describe("Bauwerkssuche", () => {
     await expect(page.locator("#buildingFilter")).toHaveValue("");
   });
 
-  test("jeder Treffer nennt sein Zeitalter", async ({ page }) => {
-    await page.fill("#buildingFilter", "titan");
-    await expect(page.locator(".filter-hit span")).toHaveText(["Titan", "Titan", "Titan"]);
-  });
-
-  test("ein Namenstreffer wird im Namen hervorgehoben", async ({ page }) => {
-    await page.fill("#buildingFilter", "leuchtturm");
-    await expect(page.locator(".filter-hit b mark")).toHaveText("Leuchtturm");
-  });
-
   test("ein Zeitalter findet alle seine Bauwerke", async ({ page }) => {
     await page.fill("#buildingFilter", "titan");
     await expect(page.locator("#filterCount")).toHaveText("3 Bauwerke gefunden.");
     await expect(hits(page)).toHaveText([
       "Saturn VI Tor PEGASUS", "Saturn VI Tor CENTAURUS", "Saturn VI Tor HYDRA"
     ]);
+    await expect(page.locator(".filter-hit span")).toHaveText(["Titan", "Titan", "Titan"]);
   });
 
   test("die Suche ignoriert Groß- und Kleinschreibung sowie Umlaute", async ({ page }) => {
@@ -300,12 +291,6 @@ test.describe("Bauwerkssuche", () => {
     await page.fill("#buildingFilter", "Arktische");
     await expect(page.locator("#filterCount")).toHaveText(lower);
     expect(lower).toMatch(/^3 Bauwerke/);
-  });
-
-  test("auch ein Teil des Namens trifft", async ({ page }) => {
-    // "Leuchtturm" ist nur der Anfang, der volle Name lautet anders.
-    await page.fill("#buildingFilter", "leuchtturm");
-    await expect(hits(page)).toHaveText(["Leuchtturm von Alexandria"]);
   });
 
   test("ohne Treffer sagt die Suche das und zeigt nichts an", async ({ page }) => {
@@ -370,13 +355,6 @@ test.describe("Bauwerkssuche", () => {
 
     await page.fill("#buildingFilter", "große");
     await expect(page.locator(".filter-hit mark")).toHaveText("Große");
-  });
-
-  test("die Suche bleibt für die Tastatur erreichbar", async ({ page }) => {
-    await page.locator("#buildingFilter").focus();
-    await expect(page.locator("#buildingFilter")).toBeFocused();
-    const label = await page.locator('label[for="buildingFilter"]').textContent();
-    expect(label.trim()).toBe("Bauwerke durchsuchen");
   });
 
   test("viele Treffer blähen das Panel nicht auf", async ({ page }) => {

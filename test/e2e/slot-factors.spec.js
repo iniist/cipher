@@ -30,6 +30,9 @@ async function open(page) {
   await page.goto("/index.html");
   await page.locator("#slots summary").click();
   await expect(page.locator("#slots")).toHaveAttribute("open", "");
+  // Gemerkt wird erst im toggle-Ereignis, und das kommt nach dem Aufklappen.
+  await expect.poll(() => page.evaluate(() =>
+    JSON.parse(localStorage.getItem("cipher:state") || "{}").slotsOpen)).toBe(true);
 }
 
 test.describe("Aufklappen", () => {

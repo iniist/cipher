@@ -290,10 +290,14 @@ test.describe("Schließen", () => {
 });
 
 test.describe("Darstellung", () => {
+  /** Warten, bis das Blatt an seinem Platz steht. */
+  const ausgelaufen = (page) => page.locator("#pickerSheet").evaluate((el) =>
+    Promise.all(el.getAnimations().map((animation) => animation.finished)));
+
   test("auf dem Telefon kommt das Blatt von unten und lässt oben Luft", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 800 });
     await page.click("#buildingPick");
-    await page.waitForTimeout(350);
+    await ausgelaufen(page);
     const box = await page.locator("#pickerSheet").boundingBox();
     expect(Math.round(box.y + box.height)).toBe(800);
     expect(box.y).toBeGreaterThan(40);
@@ -305,7 +309,7 @@ test.describe("Darstellung", () => {
   test("auf breiten Bildschirmen steht es als Fenster in der Mitte", async ({ page }) => {
     await page.setViewportSize({ width: 1200, height: 900 });
     await page.click("#buildingPick");
-    await page.waitForTimeout(300);
+    await ausgelaufen(page);
     const box = await page.locator("#pickerSheet").boundingBox();
     expect(box.width).toBeLessThanOrEqual(460);
     // Mittig — bis auf die halbe Rinne der Bildlaufleiste.
@@ -320,14 +324,14 @@ test.describe("Darstellung", () => {
     expect(overflow).toBe(0);
   });
 
-  for (const theme of ["light", "dark", "contrast", "writer", "space", "forge", "night"]) {
-    test(`das Blatt ist im Theme ${theme} deckend`, async ({ page }) => {
+  test("das Blatt ist in jedem Theme deckend", async ({ page }) => {
+    await page.click("#buildingPick");
+    for (const theme of ["light", "dark", "contrast", "writer", "space", "forge", "night"]) {
       await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
-      await page.click("#buildingPick");
       // Das Zeitalter laeuft ueber die Optionen hinweg; es darf nicht
       // durchscheinen.
       const background = await page.locator(".picker-era").first().evaluate((el) => getComputedStyle(el).backgroundImage);
-      expect(background).toContain("gradient");
-    });
-  }
+      expect(background, theme).toContain("gradient");
+    }
+  });
 });

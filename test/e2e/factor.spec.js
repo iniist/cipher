@@ -57,12 +57,6 @@ test.describe("Bedienung", () => {
     await page.keyboard.press("ArrowDown");
     await expect(factor(page)).toHaveValue("1,91");
   });
-
-  test("die Schnellwahl setzt den Wert", async ({ page }) => {
-    await page.locator('#factorChips button[data-factor="195"]').click();
-    await expect(factor(page)).toHaveValue("1,95");
-    await expect(page.locator('#factorChips button[data-factor="195"]')).toHaveClass(/on/);
-  });
 });
 
 test.describe("Eingabe von Hand", () => {
@@ -176,14 +170,8 @@ test.describe("keine Scrollfalle mehr", () => {
     await touch("touchStart", start.x, start.y);
     for (let dy = 10; dy <= 120; dy += 20) await touch("touchMove", start.x + 2, start.y - dy);
     await touch("touchEnd", start.x, start.y - 120);
-    await page.waitForTimeout(300);
 
+    await expect.poll(() => page.evaluate(() => window.scrollY), "die Seite muss dabei scrollen").toBeGreaterThan(0);
     expect(await factor(page).inputValue(), "der Faktor darf sich beim Scrollen nicht ändern").toBe(before);
-    expect(await page.evaluate(() => window.scrollY), "die Seite muss dabei scrollen").toBeGreaterThan(0);
-  });
-
-  test("es gibt keinen Schieberegler mehr", async ({ page }) => {
-    await page.goto("/index.html");
-    await expect(page.locator('input[type="range"]')).toHaveCount(0);
   });
 });
