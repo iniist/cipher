@@ -1,0 +1,46 @@
+/*!
+ * cipher — was nur die Startseite beim Laden braucht: Schrift und Spinner.
+ */
+
+/* Eigene Angaben statt fonts.css: Mit "swap" wird der Text nach dem Laden
+   schmaler, und die Seite rutscht. "optional" tauscht nie nachtraeglich;
+   durch das Vorladen im HTML ist die Schrift meist rechtzeitig da. */
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 400; font-display: optional; src: url("./fonts/barlow-semi-condensed-latin-400-normal.woff2") format("woff2") }
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 500; font-display: optional; src: url("./fonts/barlow-semi-condensed-latin-500-normal.woff2") format("woff2") }
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 600; font-display: optional; src: url("./fonts/barlow-semi-condensed-latin-600-normal.woff2") format("woff2") }
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 700; font-display: optional; src: url("./fonts/barlow-semi-condensed-latin-700-normal.woff2") format("woff2") }
+
+/* Unsichtbar statt display: none, damit ein Sprungziel in der Adresse seinen
+   Platz behaelt. Die Knoepfe im Kopf tun ohne app.js noch nichts. */
+.laedt main, .laedt .site-foot { visibility: hidden }
+.laedt .brand, .laedt .sub, .laedt .lader { visibility: visible }
+
+.lader { display: none }
+
+/* Erst nach 0,3 Sekunden, sonst blitzt der Spinner bei schnellem Netz auf. */
+.laedt .lader {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  color: var(--dim);
+  pointer-events: none;
+  animation: lader-da .25s .3s both;
+}
+
+.lader svg { width: 112px; height: 112px; fill: none }
+.lader path { stroke: var(--c); stroke-width: 9; animation: lader-platz 2.4s ease-in-out infinite }
+.lader .slot-2 { animation-delay: .24s }
+.lader .slot-3 { animation-delay: .48s }
+.lader .slot-4 { animation-delay: .72s }
+.lader .slot-5 { animation-delay: .96s }
+.lader .lader-c { stroke: var(--gold); stroke-linecap: square; animation: none }
+
+@keyframes lader-da { from { opacity: 0 } }
+@keyframes lader-platz {
+  0%, 70%, to { opacity: .18 }
+  12%, 55% { opacity: 1 }
+}
+@media (prefers-reduced-motion: reduce) { .lader path { animation: none } }

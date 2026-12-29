@@ -115,6 +115,7 @@ calc.js             Rechenkern, reine Funktionen
 data.js             Datensatz der Legendären Bauwerke (generiert)
 abbr.js             Kürzel je Bauwerk (von Hand gepflegt)
 styles.css          Darstellung, sieben Themes über data-theme
+start.css           Schrift und Spinner beim Laden der Startseite
 rundgang.*          Vorstellungsseite; Bilder in bilder/ via tools/screenshots.js
 arche.html, …       Bauwerksseiten mit allen Stufen (erzeugt, tools/build-pages.js)
 lg.css              Darstellung der Bauwerksseiten
