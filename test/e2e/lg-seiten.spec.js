@@ -46,3 +46,22 @@ test("ein unbekanntes Bauwerk im Link aendert nichts", async ({ page }) => {
   await expect(page.locator("#level")).not.toHaveValue("80");
   expect(new URL(page.url()).hash).toBe("");
 });
+
+test("kommt die Schrift spaet, verrutscht der Text nicht", async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 727 });
+  await page.route("**/*.woff2", async (route) => {
+    await new Promise((weiter) => setTimeout(weiter, 800));
+    await route.continue();
+  });
+  await page.addInitScript(() => {
+    window.__cls = 0;
+    new PerformanceObserver((liste) => {
+      for (const eintrag of liste.getEntries()) window.__cls += eintrag.value;
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  const schrift = page.waitForResponse("**/*400-normal.woff2");
+  await page.goto("/arche");
+  await (await schrift).finished();
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => window.__cls)).toBeLessThan(0.01);
+});

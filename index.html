@@ -54,6 +54,15 @@
 <link rel="stylesheet" href="./fonts.css">
 <link rel="stylesheet" href="./styles.css">
 
+<!-- Erst zeichnen, wenn der Rechner fertig ist, sonst springt alles, sobald
+     Favoriten, Faktoren und Plätze erscheinen. Browser ohne blocking="render"
+     bremsen die vier Skripte davor: app.js ist dann meist schon geladen. -->
+<script src="./data.js"></script>
+<script src="./kosten.js"></script>
+<script src="./abbr.js"></script>
+<script src="./calc.js"></script>
+<script src="./app.js" defer blocking="render"></script>
+
 <!-- Strukturierte Daten für Suchmaschinen. Ein Datenblock wird nicht
      ausgeführt, der CSP greift hier nicht. Die FAQ steht wortgleich unten im
      Abschnitt „Häufige Fragen“ — ändert sich dort etwas, hier nachziehen
@@ -583,10 +592,5 @@
   </nav>
 </footer>
 
-<script src="./data.js"></script>
-<script src="./kosten.js"></script>
-<script src="./abbr.js"></script>
-<script src="./calc.js"></script>
-<script src="./app.js"></script>
 </body>
 </html>

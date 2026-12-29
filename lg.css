@@ -5,6 +5,14 @@
  * zum Nachschlagen da, vor allem die Tabelle. Kein Skript, keine Bewegung.
  */
 
+/* Eigene Angaben statt fonts.css: Mit "swap" wird der Text nach dem Laden
+   noch kuerzer, und alles darunter rutscht hoch, auch das Ziel eines Sprungs.
+   "optional" tauscht nie nachtraeglich; durch das Vorladen im HTML ist die
+   Schrift trotzdem meist rechtzeitig da. */
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 400; font-display: optional; src: url("./fonts/barlow-semi-condensed-latin-400-normal.woff2") format("woff2") }
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 600; font-display: optional; src: url("./fonts/barlow-semi-condensed-latin-600-normal.woff2") format("woff2") }
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 700; font-display: optional; src: url("./fonts/barlow-semi-condensed-latin-700-normal.woff2") format("woff2") }
+
 :root {
   --bg: #183c30;
   --wood: #3e2410;
