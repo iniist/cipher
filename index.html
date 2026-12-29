@@ -51,17 +51,28 @@
 })();
 </script>
 
-<link rel="stylesheet" href="./fonts.css">
-<link rel="stylesheet" href="./styles.css">
+<!-- Solange app.js den Rechner aufbaut, steht dort der Spinner (start.css),
+     sonst springt alles, sobald Favoriten, Faktoren und Plätze erscheinen.
+     DOMContentLoaded kommt nach den defer-Skripten, auch wenn eines ausfällt. -->
+<script>
+(function () {
+  var wurzel = document.documentElement;
+  wurzel.classList.add("laedt");
+  document.addEventListener("DOMContentLoaded", function () { wurzel.classList.remove("laedt"); });
+})();
+</script>
 
-<!-- Erst zeichnen, wenn der Rechner fertig ist, sonst springt alles, sobald
-     Favoriten, Faktoren und Plätze erscheinen. Browser ohne blocking="render"
-     bremsen die vier Skripte davor: app.js ist dann meist schon geladen. -->
-<script src="./data.js"></script>
-<script src="./kosten.js"></script>
-<script src="./abbr.js"></script>
-<script src="./calc.js"></script>
-<script src="./app.js" defer blocking="render"></script>
+<link rel="preload" href="./fonts/barlow-semi-condensed-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/barlow-semi-condensed-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/barlow-semi-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/barlow-semi-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./start.css">
+<link rel="stylesheet" href="./styles.css">
+<script src="./data.js" defer></script>
+<script src="./kosten.js" defer></script>
+<script src="./abbr.js" defer></script>
+<script src="./calc.js" defer></script>
+<script src="./app.js" defer></script>
 
 <!-- Strukturierte Daten für Suchmaschinen. Ein Datenblock wird nicht
      ausgeführt, der CSP greift hier nicht. Die FAQ steht wortgleich unten im
@@ -169,6 +180,19 @@
       </button>
     </div>
   </header>
+
+  <!-- P1 bis P5 um das c, in den Farben aus dem Förderplan. -->
+  <div class="lader" role="status">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <path class="slot-1" d="M65.0 12.3A48 48 0 0 1 103.9 40.5"/>
+      <path class="slot-2" d="M107.0 50.0A48 48 0 0 1 92.1 95.7"/>
+      <path class="slot-3" d="M84.0 101.6A48 48 0 0 1 36.0 101.6"/>
+      <path class="slot-4" d="M27.9 95.7A48 48 0 0 1 13.0 50.0"/>
+      <path class="slot-5" d="M16.1 40.5A48 48 0 0 1 55.0 12.3"/>
+      <path class="lader-c" d="M75.3 44.7A21.6 21.6 0 1 0 75.3 75.3"/>
+    </svg>
+    Einen Moment …
+  </div>
 
   <noscript>
     <section class="panel noscript">
